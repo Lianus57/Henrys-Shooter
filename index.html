@@ -251,7 +251,7 @@ function updateOnline(dt,t){
  onlineBadge.textContent='ONLINE: '+(remotePlayers.size+1);
 }
 
-function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;camera.updateMatrixWorld(true);const dir=new THREE.Vector3();camera.getWorldDirection(dir).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
+function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
 function jump(){if(onGround){vy=8.5;onGround=false}}
 const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let padId=null;
 function padMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=r.width*.34;if(l>max){dx=dx/l*max;dy=dy/l*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
