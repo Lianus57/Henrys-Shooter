@@ -194,6 +194,60 @@ const shots=[];const shotMat=new THREE.MeshBasicMaterial({color:0x7cecff});
 let score=0,health=100,yaw=0,pitch=.12,vy=0,onGround=true,started=false,moveX=0,moveY=0,sprinting=false,lastFire=0;
 const scoreEl=document.querySelector('#score'),healthEl=document.querySelector('#health'),toastEl=document.querySelector('#toast');
 function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.style.opacity=0,1100)}
+let onlineChannel=null,onlineId=null,onlineName='Gast',lastNetSend=0;
+const remotePlayers=new Map();
+const onlineBadge=document.createElement('div');onlineBadge.className='pill';onlineBadge.textContent='ONLINE: Verbinde …';document.querySelector('#stats').appendChild(onlineBadge);
+function makeRemotePlayer(id,name){
+ const root=new THREE.Group();
+ const suit=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.88,4,8),new THREE.MeshStandardMaterial({color:0x168ac8,roughness:.55,metalness:.25}));
+ suit.position.y=1.05;root.add(suit);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),new THREE.MeshStandardMaterial({color:0xd6e5ec,roughness:.55,metalness:.15}));
+ head.position.y=1.92;root.add(head);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.1),new THREE.MeshBasicMaterial({color:0x62e8ff}));
+ visor.position.set(0,1.96,.27);root.add(visor);
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+ const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(4,15,28,.78)';ctx.fillRect(4,8,248,48);
+ ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(String(name||'Spieler').slice(0,18),128,41);
+ const texture=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+ sprite.position.y=2.65;sprite.scale.set(2.4,.6,1);root.add(sprite);
+ scene.add(root);return {root,target:new THREE.Vector3(),yaw:0,lastSeen:performance.now()};
+}
+async function connectOnline(){
+ if(onlineChannel)return;
+ try{
+  const {data}=await supabase.auth.getSession();const user=data.session?.user;
+  onlineId=user?.id||('guest-'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2)));
+  onlineName=(user?.user_metadata?.username||document.querySelector('#accountUsername').value.trim()||'Gast').slice(0,18);
+  onlineChannel=supabase.channel('henrys-shooter-global-v1',{config:{broadcast:{self:false}}});
+  onlineChannel.on('broadcast',{event:'player'},({payload})=>{
+   if(!payload||payload.id===onlineId||typeof payload.id!=='string')return;
+   const vals=[payload.x,payload.y,payload.z,payload.yaw];
+   if(!vals.every(Number.isFinite))return;
+   let remote=remotePlayers.get(payload.id);
+   if(!remote){remote=makeRemotePlayer(payload.id,payload.name);remotePlayers.set(payload.id,remote)}
+   remote.target.set(THREE.MathUtils.clamp(payload.x,-225,225),THREE.MathUtils.clamp(payload.y,0,20),THREE.MathUtils.clamp(payload.z,-225,225));
+   remote.yaw=payload.yaw;remote.lastSeen=performance.now();
+  });
+  onlineChannel.subscribe(status=>{
+   if(status==='SUBSCRIBED'){onlineBadge.textContent='ONLINE: Verbunden';toast('Online-Multiplayer verbunden')}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){onlineBadge.textContent='ONLINE: Fehler';toast('Online-Verbindung fehlgeschlagen')}
+  });
+ }catch(e){onlineBadge.textContent='ONLINE: Offline';console.warn('Online-Verbindung:',e)}
+}
+function updateOnline(dt,t){
+ if(onlineChannel&&performance.now()-lastNetSend>100){
+  lastNetSend=performance.now();
+  onlineChannel.send({type:'broadcast',event:'player',payload:{id:onlineId,name:onlineName,x:player.position.x,y:player.position.y,z:player.position.z,yaw:visualRoot.rotation.y,moving:moveX!==0||moveY!==0||!!keys.KeyW||!!keys.KeyA||!!keys.KeyS||!!keys.KeyD}});
+ }
+ for(const [id,r] of remotePlayers){
+  if(performance.now()-r.lastSeen>6500){scene.remove(r.root);r.root.traverse(o=>{if(o.isSprite){o.material.map?.dispose();o.material.dispose()}if(o.isMesh){o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});remotePlayers.delete(id);continue}
+  r.root.position.lerp(r.target,Math.min(1,dt*12));
+  let d=((r.yaw-r.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;r.root.rotation.y+=d*Math.min(1,dt*10);
+  r.root.position.y+=Math.sin(t*5+r.target.x*.1)*.008;
+ }
+ onlineBadge.textContent='ONLINE: '+(remotePlayers.size+1);
+}
+
 function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;camera.updateMatrixWorld(true);const dir=new THREE.Vector3();camera.getWorldDirection(dir).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
 function jump(){if(onGround){vy=8.5;onGround=false}}
 const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let padId=null;
@@ -215,7 +269,7 @@ function lookEnd(e){if(e.pointerId===lookId)lookId=null}
 renderer.domElement.addEventListener('pointerup',lookEnd);renderer.domElement.addEventListener('pointercancel',lookEnd);
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});document.querySelector('#run').addEventListener('pointerdown',()=>sprinting=true);document.querySelector('#run').addEventListener('pointerup',()=>sprinting=false);document.querySelector('#run').addEventListener('pointercancel',()=>sprinting=false);document.querySelector('#reset').addEventListener('click',()=>{player.position.set(0,0,5);yaw=0;pitch=.12;toast('Position zurückgesetzt')});
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').style.display='none';started=true;toast('Viel Erfolg auf der Insel!')});const controlsModal=document.querySelector('#controlsModal');function openControls(){controlsModal.style.display='grid'}function closeControls(){controlsModal.style.display='none'}document.querySelector('#showControls').addEventListener('click',openControls);document.querySelector('#hudControls').addEventListener('click',openControls);document.querySelector('#closeControls').addEventListener('click',closeControls);
+document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').style.display='none';started=true;connectOnline();toast('Verbinde mit Online-Spielern …')});const controlsModal=document.querySelector('#controlsModal');function openControls(){controlsModal.style.display='grid'}function closeControls(){controlsModal.style.display='none'}document.querySelector('#showControls').addEventListener('click',openControls);document.querySelector('#hudControls').addEventListener('click',openControls);document.querySelector('#closeControls').addEventListener('click',closeControls);
 function update(dt,t){if(!started)return;let ix=-moveX+(keys.KeyA?1:0)-(keys.KeyD?1:0),iz=-moveY+(keys.KeyW?1:0)-(keys.KeyS?1:0);const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}const speed=sprinting||keys.ShiftLeft?10:6;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);const moveDirection=right.clone().multiplyScalar(ix).addScaledVector(forward,iz);const isMoving=moveDirection.lengthSq()>.012;const oldX=player.position.x,oldZ=player.position.z;player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-225,225);player.position.z=THREE.MathUtils.clamp(player.position.z,-225,225);for(const ob of solidObstacles){const dx=player.position.x-ob.x,dz=player.position.z-ob.z,min=ob.r+.62;if(dx*dx+dz*dz<min*min){const tryX=player.position.x;player.position.x=oldX;if((player.position.x-ob.x)**2+(player.position.z-ob.z)**2<min*min)player.position.z=oldZ;else player.position.x=tryX;}}player.rotation.y=0;
 if(isMoving){const targetFacing=Math.atan2(moveDirection.x,moveDirection.z);let delta=((targetFacing-visualRoot.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;visualRoot.rotation.y+=delta*Math.min(1,dt*11)}else{let delta=((yaw-visualRoot.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;visualRoot.rotation.y+=delta*Math.min(1,dt*5)}
 if(avatarMixer){avatarMixer.update(dt);const wanted=isMoving?(sprinting||keys.ShiftLeft?runAction:walkAction):idleAction;if(wanted&&wanted!==currentAvatarAction){wanted.reset().fadeIn(.2);if(currentAvatarAction)currentAvatarAction.fadeOut(.2);wanted.play();currentAvatarAction=wanted}}
@@ -223,6 +277,7 @@ vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;v
 const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,player.position.y+4.4+pitch*2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
 drones.forEach(d=>{if(d.alive){d.g.position.y=2.2+Math.sin(t*1.6+d.phase)*.45;d.g.rotation.y+=dt*.8;d.g.rotation.z=Math.sin(t+d.phase)*.15}});
 for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.mesh.position.addScaledVector(s.dir,34*dt);s.life+=dt;let hit=false;for(const d of drones){if(d.alive&&s.mesh.position.distanceTo(d.g.position)<.8){d.alive=false;scene.remove(d.g);score+=100;scoreEl.textContent=score;toast('+100 PUNKTE');hit=true;break}}if(hit||s.life>2.3){scene.remove(s.mesh);shots.splice(i,1)}}
+updateOnline(dt,t);
 }
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;update(dt,t);renderer.render(scene,camera)}loop();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))}addEventListener('resize',resize);
