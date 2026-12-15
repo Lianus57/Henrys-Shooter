@@ -21,9 +21,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
 
-  - type: web
+  - type: static
     name: henrys-shooter
-    runtime: static
-    plan: free
     buildCommand: ""
     staticPublishPath: .
