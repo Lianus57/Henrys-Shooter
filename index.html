@@ -28,8 +28,7 @@
 <div id="start"><div id="startCard"><div class="brand">HENRYS <span>SHOOTER</span></div><h1>DROP IN.<br><span>LEVEL UP.</span></h1><p>Dein 3D-Browser-Shooter startet auf einer weitläufigen Trainingsinsel. Erkunde die Umgebung, springe über Hindernisse und triff die schwebenden Trainingsdrohnen.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Bildschirmseite zum Umschauen.</p><button class="startBtn" id="play">SPIEL STARTEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Leertaste springen · Maus zum Umschauen · Klick zum Energie-Schuss</p></div>
 <div id="accountBox">
 <h3>SPIELER-ACCOUNT</h3>
-<input id="accountUsername" autocomplete="username" placeholder="Spielername">
-<input id="accountEmail" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
+<input id="accountUsername" autocomplete="username" maxlength="20" placeholder="Spielername (3–20 Zeichen)">
 <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
 <div id="accountActions"><button id="registerBtn" type="button">REGISTRIEREN</button><button id="loginBtn" type="button">ANMELDEN</button></div>
 <div id="accountStatus">Noch nicht angemeldet.</div>
@@ -42,6 +41,14 @@ const SUPABASE_URL = 'https://vmqnnwfbkqupzakcpaic.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tF1hYXKzgOFDVir8MIvdbw_rS3UPNEG';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const accountStatus = document.querySelector('#accountStatus');
+function usernameEmail(username) {
+  const clean = username.trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,20}$/.test(clean)) {
+    throw new Error('Spielername: 3–20 Zeichen, nur Buchstaben, Zahlen, Punkt, _ oder -.');
+  }
+  // Supabase Auth uses an internal email-shaped login ID; no real mailbox is used.
+  return clean + '@login.henrys-shooter.test';
+}
 async function ensureProfile(user, username) {
   if (!user) return;
   const name = (username || user.user_metadata?.username || user.email?.split('@')[0] || 'Spieler').trim();
@@ -51,26 +58,38 @@ async function ensureProfile(user, username) {
 }
 document.querySelector('#registerBtn').addEventListener('click', async () => {
   const username = document.querySelector('#accountUsername').value.trim();
-  const email = document.querySelector('#accountEmail').value.trim();
   const password = document.querySelector('#accountPassword').value;
-  if (!username || !email || password.length < 6) { accountStatus.textContent='Bitte Spielername, E-Mail und mindestens 6 Zeichen Passwort eingeben.'; return; }
+  let email;
+  try { email = usernameEmail(username); } catch(e) { accountStatus.textContent=e.message; return; }
+  if (password.length < 6) { accountStatus.textContent='Bitte ein Passwort mit mindestens 6 Zeichen eingeben.'; return; }
   accountStatus.textContent='Registrierung läuft …';
   const {data,error} = await supabase.auth.signUp({email,password,options:{data:{username}}});
   if(error){accountStatus.textContent=error.message;return;}
-  if(data.user && data.session){try{await ensureProfile(data.user,username);accountStatus.textContent='Account erstellt und angemeldet: '+username;}catch(e){accountStatus.textContent='Account erstellt, Profil folgt: '+e.message;}}
-  else {accountStatus.textContent='Registrierung gestartet. Bitte prüfe deine E-Mails zur Bestätigung.';}
+  if(data.user && data.session){
+    try { await ensureProfile(data.user,username); accountStatus.textContent='Account erstellt und angemeldet: '+username; }
+    catch(e) { accountStatus.textContent='Account erstellt, aber Profilfehler: '+e.message; }
+  } else {
+    accountStatus.textContent='Registrierung angelegt. Bitte prüfe die Supabase-Einstellung „E-Mail bestätigen“: Sie muss ausgeschaltet sein.';
+  }
 });
 document.querySelector('#loginBtn').addEventListener('click', async () => {
-  const email=document.querySelector('#accountEmail').value.trim();
-  const password=document.querySelector('#accountPassword').value;
-  if(!email||!password){accountStatus.textContent='Bitte E-Mail und Passwort eingeben.';return;}
+  const username = document.querySelector('#accountUsername').value.trim();
+  const password = document.querySelector('#accountPassword').value;
+  let email;
+  try { email = usernameEmail(username); } catch(e) { accountStatus.textContent=e.message; return; }
+  if(!password){accountStatus.textContent='Bitte Passwort eingeben.';return;}
   accountStatus.textContent='Anmeldung läuft …';
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
-  if(error){accountStatus.textContent=error.message;return;}
-  try{await ensureProfile(data.user);accountStatus.textContent='Angemeldet: '+(data.user.user_metadata?.username||data.user.email);}
-  catch(e){accountStatus.textContent='Angemeldet, Profil konnte nicht gespeichert werden: '+e.message;}
+  if(error){accountStatus.textContent='Anmeldung fehlgeschlagen. Prüfe Spielername und Passwort.';return;}
+  try { await ensureProfile(data.user,username); accountStatus.textContent='Angemeldet: '+username; }
+  catch(e) { accountStatus.textContent='Angemeldet, aber Profilfehler: '+e.message; }
 });
-supabase.auth.getSession().then(async ({data})=>{if(data.session){try{await ensureProfile(data.session.user);accountStatus.textContent='Angemeldet: '+(data.session.user.user_metadata?.username||data.session.user.email);}catch(e){accountStatus.textContent='Angemeldet; Profil: '+e.message;}}});
+supabase.auth.getSession().then(async ({data})=>{
+  if(data.session){
+    try { await ensureProfile(data.session.user); accountStatus.textContent='Angemeldet: '+(data.session.user.user_metadata?.username||'Spieler'); }
+    catch(e) { accountStatus.textContent='Angemeldet; Profilfehler: '+e.message; }
+  }
+});
 
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7dc);scene.fog=new THREE.Fog(0x9bc7dc,65,190);
