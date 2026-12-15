@@ -31,7 +31,10 @@
 
 #lookPad{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 145px);width:112px;height:112px;border-radius:50%;background:#c5eaff16;border:2px solid #d5f1ff55;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 24px #fff1}
 #lookStick{width:44px;height:44px;border-radius:50%;position:absolute;left:32px;top:32px;background:#d9f4ff99;border:2px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none}
-@media(min-width:700px){#lookPad{display:none}}
+/* Der rechte Kamera-Joystick bleibt auch auf großen iPad-Displays sichtbar. */
+#lookPad{display:block;z-index:4;width:124px;height:124px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 154px);background:rgba(80,190,255,.2);border:2px solid #8ce5ff;box-shadow:0 0 24px #18baff55,inset 0 0 24px #fff2}
+#lookStick{width:48px;height:48px;left:36px;top:36px;background:#d9f4ffcc;border:2px solid #fff;box-shadow:0 4px 18px #000b}
+@media(max-width:420px){#lookPad{width:112px;height:112px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 142px)}#lookStick{width:44px;height:44px;left:32px;top:32px}}
 </style>
 </head>
 <body>
