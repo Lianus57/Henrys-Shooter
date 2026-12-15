@@ -7,6 +7,13 @@
 <title>HENRYS SHOOTER</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111f;color:#fff;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{font-weight:1000;letter-spacing:.11em;font-size:clamp(15px,3vw,23px);text-shadow:0 3px 16px #000}.brand span{color:#65d7ff}.pill{background:#071321c9;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;font-size:12px;backdrop-filter:blur(12px)}#stats{display:flex;gap:8px}#centerMsg{position:absolute;top:19%;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 3px 14px #000;white-space:nowrap}#centerMsg strong{font-size:clamp(18px,4vw,30px);letter-spacing:.08em}#centerMsg div{font-size:12px;color:#c8d8e8;margin-top:5px}.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:14px;right:14px;display:flex;align-items:end;justify-content:space-between}.pad{width:128px;height:128px;border-radius:50%;background:#c5eaff16;border:2px solid #d5f1ff55;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 24px #fff1}.stick{width:48px;height:48px;border-radius:50%;position:absolute;left:38px;top:38px;background:#d9f4ff99;border:2px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none}.actions{display:grid;grid-template-columns:repeat(2,66px);gap:10px;pointer-events:auto}.act{height:60px;border-radius:18px;border:1px solid #ffffff66;background:#0a1a2dcc;color:#fff;font-weight:900;font-size:11px;box-shadow:0 5px 18px #0006;touch-action:none}.act.primary{background:linear-gradient(145deg,#168ac8,#07518d);border-color:#8ee4ff}.act:active{transform:scale(.96)}#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#07111feF,#102a42dd);padding:22px;z-index:5}#startCard{width:min(520px,100%);padding:30px;border:1px solid #9edfff45;border-radius:26px;background:linear-gradient(145deg,#122b42ee,#071321f2);box-shadow:0 24px 80px #000b;text-align:center}#startCard h1{font-size:clamp(32px,8vw,56px);line-height:.95;margin:8px 0 12px;letter-spacing:-.05em}#startCard h1 span{color:#63d5ff}#startCard p{color:#b9cddd;line-height:1.55;font-size:14px}.startBtn{border:0;border-radius:14px;background:linear-gradient(90deg,#0d83bd,#28b8df);color:white;padding:15px 26px;font-size:15px;font-weight:900;letter-spacing:.08em;width:100%;margin-top:12px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#d4e5efaa;white-space:nowrap}#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.85}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #000}#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}#toast{position:absolute;left:50%;bottom:32%;transform:translateX(-50%);background:#071321d9;border:1px solid #ffffff33;padding:8px 13px;border-radius:10px;font-size:12px;opacity:0;transition:opacity .2s}.desktopHelp{display:none}@media(hover:hover) and (pointer:fine){.desktopHelp{display:block}#hint{bottom:10px}}@media(max-width:420px){.pad{width:112px;height:112px}.stick{left:31px;top:31px}.actions{grid-template-columns:repeat(2,58px);gap:7px}.act{height:54px}.pill{padding:7px 9px}}
+
+#accountBox{margin-top:18px;padding:14px;border:1px solid #ffffff24;border-radius:16px;background:#06111dbb;text-align:left}
+#accountBox h3{margin:0 0 10px;font-size:15px}
+#accountBox input{width:100%;margin:5px 0;padding:11px 12px;border-radius:10px;border:1px solid #ffffff35;background:#0b1c2b;color:white;font:inherit;touch-action:auto}
+#accountActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#accountActions button{border:1px solid #6bdcff66;border-radius:10px;padding:10px 6px;background:#123d59;color:white;font-weight:800;font-size:12px}
+#accountStatus{font-size:11px;color:#c7e8f5;min-height:16px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -18,9 +25,53 @@
  <div class="bottom"><div class="pad" id="pad"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="jump">SPRINGEN</button><button class="act primary" id="fire">ENERGIE</button><button class="act" id="run">SPRINT</button><button class="act" id="reset">NEUSTART</button></div></div>
  <div id="hint">Linker Stick: bewegen · Rechte Bildschirmhälfte: Kamera drehen · ENERGIE: Trainingsdrohnen treffen</div><div id="toast"></div>
 </div>
-<div id="start"><div id="startCard"><div class="brand">HENRYS <span>SHOOTER</span></div><h1>DROP IN.<br><span>LEVEL UP.</span></h1><p>Dein 3D-Browser-Shooter startet auf einer weitläufigen Trainingsinsel. Erkunde die Umgebung, springe über Hindernisse und triff die schwebenden Trainingsdrohnen.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Bildschirmseite zum Umschauen.</p><button class="startBtn" id="play">SPIEL STARTEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Leertaste springen · Maus zum Umschauen · Klick zum Energie-Schuss</p></div></div></div>
+<div id="start"><div id="startCard"><div class="brand">HENRYS <span>SHOOTER</span></div><h1>DROP IN.<br><span>LEVEL UP.</span></h1><p>Dein 3D-Browser-Shooter startet auf einer weitläufigen Trainingsinsel. Erkunde die Umgebung, springe über Hindernisse und triff die schwebenden Trainingsdrohnen.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Bildschirmseite zum Umschauen.</p><button class="startBtn" id="play">SPIEL STARTEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Leertaste springen · Maus zum Umschauen · Klick zum Energie-Schuss</p></div>
+<div id="accountBox">
+<h3>SPIELER-ACCOUNT</h3>
+<input id="accountUsername" autocomplete="username" placeholder="Spielername">
+<input id="accountEmail" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
+<input id="accountPassword" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
+<div id="accountActions"><button id="registerBtn" type="button">REGISTRIEREN</button><button id="loginBtn" type="button">ANMELDEN</button></div>
+<div id="accountStatus">Noch nicht angemeldet.</div>
+</div>
+</div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://vmqnnwfbkqupzakcpaic.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tF1hYXKzgOFDVir8MIvdbw_rS3UPNEG';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const accountStatus = document.querySelector('#accountStatus');
+async function ensureProfile(user, username) {
+  if (!user) return;
+  const name = (username || user.user_metadata?.username || user.email?.split('@')[0] || 'Spieler').trim();
+  const { error } = await supabase.from('profiles').upsert({id:user.id, username:name}, {onConflict:'id'});
+  if (error) throw error;
+  await supabase.from('player_stats').upsert({player_id:user.id}, {onConflict:'player_id', ignoreDuplicates:true});
+}
+document.querySelector('#registerBtn').addEventListener('click', async () => {
+  const username = document.querySelector('#accountUsername').value.trim();
+  const email = document.querySelector('#accountEmail').value.trim();
+  const password = document.querySelector('#accountPassword').value;
+  if (!username || !email || password.length < 6) { accountStatus.textContent='Bitte Spielername, E-Mail und mindestens 6 Zeichen Passwort eingeben.'; return; }
+  accountStatus.textContent='Registrierung läuft …';
+  const {data,error} = await supabase.auth.signUp({email,password,options:{data:{username}}});
+  if(error){accountStatus.textContent=error.message;return;}
+  if(data.user && data.session){try{await ensureProfile(data.user,username);accountStatus.textContent='Account erstellt und angemeldet: '+username;}catch(e){accountStatus.textContent='Account erstellt, Profil folgt: '+e.message;}}
+  else {accountStatus.textContent='Registrierung gestartet. Bitte prüfe deine E-Mails zur Bestätigung.';}
+});
+document.querySelector('#loginBtn').addEventListener('click', async () => {
+  const email=document.querySelector('#accountEmail').value.trim();
+  const password=document.querySelector('#accountPassword').value;
+  if(!email||!password){accountStatus.textContent='Bitte E-Mail und Passwort eingeben.';return;}
+  accountStatus.textContent='Anmeldung läuft …';
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error){accountStatus.textContent=error.message;return;}
+  try{await ensureProfile(data.user);accountStatus.textContent='Angemeldet: '+(data.user.user_metadata?.username||data.user.email);}
+  catch(e){accountStatus.textContent='Angemeldet, Profil konnte nicht gespeichert werden: '+e.message;}
+});
+supabase.auth.getSession().then(async ({data})=>{if(data.session){try{await ensureProfile(data.session.user);accountStatus.textContent='Angemeldet: '+(data.session.user.user_metadata?.username||data.session.user.email);}catch(e){accountStatus.textContent='Angemeldet; Profil: '+e.message;}}});
+
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7dc);scene.fog=new THREE.Fog(0x9bc7dc,65,190);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,350);
