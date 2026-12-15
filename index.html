@@ -109,9 +109,9 @@ const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7dc);scene.fog=new THREE.Fog(0x9bc7dc,150,520);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,750);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f1ff,0x40513d,2.1));const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xc9e7ff,0x273b32,2.35));const sun=new THREE.DirectionalLight(0xffe4bd,3.4);sun.position.set(-45,90,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const grass=mat(0x527b55),sand=mat(0xc8b98c),rock=mat(0x68777a),bark=mat(0x59402b),leaf=mat(0x315e45),leaf2=mat(0x477b50),concrete=mat(0x7d8b91),blue=mat(0x267ca2,.45,.25),white=mat(0xe4edf0,.5),dark=mat(0x172b38,.55,.3),glow=new THREE.MeshBasicMaterial({color:0x62e8ff});
+const grass=mat(0x405f43),sand=mat(0xc8b98c),rock=mat(0x59666c),bark=mat(0x493326),leaf=mat(0x244b35),leaf2=mat(0x386b42),concrete=mat(0x66757d),blue=mat(0x267ca2,.38,.35),white=mat(0xe4edf0,.38,.18),dark=mat(0x101d29,.42,.45),glow=new THREE.MeshBasicMaterial({color:0x62e8ff});
 const terrainCanvas=document.createElement('canvas');terrainCanvas.width=terrainCanvas.height=512;const terrainCtx=terrainCanvas.getContext('2d');terrainCtx.fillStyle='#547d50';terrainCtx.fillRect(0,0,512,512);for(let n=0;n<15000;n++){const v=65+Math.random()*65;terrainCtx.fillStyle='rgba('+Math.floor(v*.65)+','+Math.floor(v)+','+Math.floor(v*.58)+','+(Math.random()*.22)+')';terrainCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}const terrainTexture=new THREE.CanvasTexture(terrainCanvas);terrainTexture.wrapS=terrainTexture.wrapT=THREE.RepeatWrapping;terrainTexture.repeat.set(8,8);terrainTexture.colorSpace=THREE.SRGBColorSpace;const terrainMat=new THREE.MeshStandardMaterial({map:terrainTexture,color:0xffffff,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520,1,1),terrainMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
 const island=new THREE.Mesh(new THREE.CylinderGeometry(238,226,9,96),grass);island.position.y=-5;island.receiveShadow=true;scene.add(island);
 const beach=new THREE.Mesh(new THREE.TorusGeometry(226,1.8,10,160),sand);beach.rotation.x=Math.PI/2;beach.position.y=-.18;scene.add(beach);
@@ -124,28 +124,46 @@ for(let i=0;i<68;i++){const a=rand()*Math.PI*2,r=23+rand()*49,x=Math.cos(a)*r,z=
 for(let i=0;i<210;i++){const a=rand()*Math.PI*2,r=88+rand()*125,x=Math.cos(a)*r,z=Math.sin(a)*r;tree(x,z,.8+rand()*.9)}
 // Hills and rock formations
 for(let i=0;i<15;i++){const a=rand()*Math.PI*2,r=27+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2+rand()*7;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(h,1),rock);solidObstacles.push({x,z,r:h*.62});b.position.set(x,h*.38,z);b.scale.y=.7;b.rotation.y=rand()*3;b.castShadow=true;b.receiveShadow=true;scene.add(b)}
+// Environmental detail pass: distant rocky skyline and illuminated arena fixtures
+const ridgeMat=mat(0x45535b,1,0);for(let i=0;i<34;i++){const a=i/34*Math.PI*2,r=175+(i%5)*7,h=12+(i%7)*4;const ridge=new THREE.Mesh(new THREE.ConeGeometry(12+(i%4)*3,h,6),ridgeMat);ridge.position.set(Math.cos(a)*r,h*.45-2,Math.sin(a)*r);ridge.rotation.y=a;ridge.castShadow=true;scene.add(ridge)}
+for(let i=0;i<24;i++){const a=rand()*Math.PI*2,r=32+rand()*55,x=Math.cos(a)*r,z=Math.sin(a)*r;const lamp=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,4,8),dark);pole.position.y=2;lamp.add(pole);const head=new THREE.Mesh(new THREE.BoxGeometry(.65,.16,.35),white);head.position.set(0,4,.12);lamp.add(head);const glowLamp=new THREE.PointLight(0x76dfff,1.2,12);glowLamp.position.set(0,3.8,.4);lamp.add(glowLamp);lamp.position.set(x,0,z);scene.add(lamp)}
 // Fortnite x tactical-shooter style: asphalt lanes and marked combat outpost
 const roadMat=new THREE.MeshStandardMaterial({color:0x343f43,roughness:.96});
 function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);r.rotation.x=-Math.PI/2;r.position.set(x,-.245,z);scene.add(r);for(let k=-Math.floor(w/8);k<=Math.floor(w/8);k++){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.18,2.2),new THREE.MeshBasicMaterial({color:0xd9d3b4}));mark.rotation.x=-Math.PI/2;mark.position.set(x+k*8,-.23,z);scene.add(mark)}}
 road(0,0,7,92);road(-19,4,42,5);
 for(let i=0;i<10;i++){const barrier=box(-8+i*1.8,.55,-12,1.2,1.1,.5,mat(0xc5b36c,.8));barrier.rotation.y=.12}
  // Small landing buildings and a central outpost
-function building(x,z,w,d,h,color=concrete){box(x,h/2,z,w,h,d,mat(color));box(x,h+.16,z,w+.25,.32,d+.25,dark);box(x,h*.57,z-d*.501-.03,w*.34,h*.38,.12,blue);box(x,h*.56,z+d*.501+.03,w*.34,h*.38,.12,blue)}
+const armorTrim=mat(0x253b49,.5,.5);function building(x,z,w,d,h,color=concrete){box(x,h/2,z,w,h,d,mat(color));box(x,h+.16,z,w+.25,.32,d+.25,dark);box(x,h*.57,z-d*.501-.03,w*.34,h*.38,.12,blue);box(x,h*.56,z+d*.501+.03,w*.34,h*.38,.12,blue);for(let side of [-1,1])box(x+side*(w/2+.06),h*.52,z,.12,h*.72,d*.82,armorTrim);box(x,h*.78,z-d/2-.08,w*.12,.12,.1,glow)}
 building(0,-18,13,10,5,0x657983);building(-25,7,9,8,4,0x8c9a9d);building(27,16,11,9,4,0x7d8d91);building(9,34,8,7,3.5,0x8e9996);
 for(let i=0;i<8;i++){const x=-48+i*13;box(x,.5,-47,5,1,1.2,white)}
 // Rocks, crates and paths
 for(let i=0;i<18;i++){let x=(rand()-.5)*95,z=(rand()-.5)*95;if(Math.hypot(x,z)<13)continue;box(x,.7,z,1.5+rand()*1.5,1.4,1.5+rand()*1.5,i%3?bark:concrete)}
 const path=new THREE.Mesh(new THREE.RingGeometry(9,11,64),sand);path.rotation.x=-Math.PI/2;path.position.y=-.24;scene.add(path);
-// Player avatar, intentionally stylized and non-realistic
+// Detailed futuristic arena operator character
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,5,9),blue);body.position.y=1.15;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xd5a47f));head.position.y=2.05;head.castShadow=true;player.add(head);
-const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.12),new THREE.MeshStandardMaterial({color:0x071b29,metalness:.65,roughness:.2,emissive:0x06364a}));visor.position.set(0,2.08,.29);player.add(visor);
-const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.78,.62,.2),mat(0x174d68,.48,.42));chestPlate.position.set(0,1.35,.38);player.add(chestPlate);
-const shoulderMat=mat(0x1d3445,.55,.35);for(const side of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),shoulderMat);pad.scale.set(1,.72,1);pad.position.set(side*.48,1.68,.04);player.add(pad);const boot=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.52),dark);boot.position.set(side*.25,.18,.12);player.add(boot)}
-const chestStripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.48,.025),glow);chestStripe.position.set(.19,1.36,.49);player.add(chestStripe);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.62,.72,.28),dark);pack.position.set(0,1.2,-.48);player.add(pack);
-const tool=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.8,8),white);tool.rotation.x=Math.PI/2;tool.position.set(.5,1.35,.48);player.add(tool);
+const armor=mat(0x263b4d,.34,.62),armorLight=mat(0x526d7c,.32,.55),jointMat=mat(0x101923,.55,.35),visorMat=new THREE.MeshStandardMaterial({color:0x061b2b,metalness:.8,roughness:.14,emissive:0x087ca3,emissiveIntensity:.65});
+function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+for(const side of [-1,1]){
+ part(player,new THREE.BoxGeometry(.42,.28,.66),dark,side*.25,.17,.12);
+ part(player,new THREE.CylinderGeometry(.17,.21,.62,8),armor,side*.25,.59,.02);
+ part(player,new THREE.BoxGeometry(.42,.32,.2),armorLight,side*.25,.62,.19);
+ part(player,new THREE.SphereGeometry(.25,12,10),armor,side*.48,1.68,.02,1,.8,1);
+ part(player,new THREE.CylinderGeometry(.13,.16,.58,9),armor,side*.53,1.28,.2).rotation.x=-.42;
+ part(player,new THREE.SphereGeometry(.16,10,8),jointMat,side*.53,1.02,.34);
+}
+part(player,new THREE.BoxGeometry(.82,.76,.42),armor,0,1.35,0);
+part(player,new THREE.BoxGeometry(.68,.46,.12),armorLight,0,1.4,.25);
+part(player,new THREE.BoxGeometry(.12,.48,.035),glow,.2,1.38,.32);
+part(player,new THREE.BoxGeometry(.5,.2,.3),dark,0,1.82,-.03);
+part(player,new THREE.SphereGeometry(.38,18,14),armorLight,0,2.08,.02,1,1.04,1.08);
+part(player,new THREE.BoxGeometry(.52,.17,.12),visorMat,0,2.1,.34);
+part(player,new THREE.BoxGeometry(.16,.09,.08),glow,0,2.1,.405);
+part(player,new THREE.BoxGeometry(.58,.68,.3),dark,0,1.3,-.34);
+part(player,new THREE.BoxGeometry(.48,.12,.12),armorLight,0,1.48,-.51);
+const toolGroup=new THREE.Group();toolGroup.position.set(.5,1.28,.46);player.add(toolGroup);
+part(toolGroup,new THREE.BoxGeometry(.2,.22,.58),dark,0,0,.12);
+part(toolGroup,new THREE.CylinderGeometry(.07,.1,.56,10),white,0,.02,.48).rotation.x=Math.PI/2;
+part(toolGroup,new THREE.CylinderGeometry(.12,.12,.08,12),glow,0,.02,.77).rotation.x=Math.PI/2;
 player.position.set(0,0,5);
 const drones=[];const droneGeo=new THREE.IcosahedronGeometry(.55,1);
 for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=16+(i%3)*7;const g=new THREE.Group();const core=new THREE.Mesh(droneGeo,glow);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,24),new THREE.MeshBasicMaterial({color:0xd9faff}));g.add(ring);const light=new THREE.PointLight(0x4fe7ff,1.5,7);g.add(light);g.position.set(Math.cos(a)*r,2.2+(i%4)*.5,Math.sin(a)*r);scene.add(g);drones.push({g,alive:true,phase:i})}
