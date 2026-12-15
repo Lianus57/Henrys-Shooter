@@ -14,6 +14,19 @@
 #accountActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #accountActions button{border:1px solid #6bdcff66;border-radius:10px;padding:10px 6px;background:#123d59;color:white;font-weight:800;font-size:12px}
 #accountStatus{font-size:11px;color:#c7e8f5;min-height:16px;margin-top:8px}
+
+/* Tactical battle-arena presentation */
+#hud .top .brand{font-style:italic;text-transform:uppercase;text-shadow:0 2px 0 #07111f,0 0 22px #00bfff}
+#hud .pill{border:1px solid #70dfff55;box-shadow:0 5px 22px #00111f88}
+#centerMsg strong{font-style:italic;text-shadow:0 3px 0 #07111f,0 0 22px #00bfff}
+#battlePanel{position:absolute;top:66px;right:14px;display:grid;gap:6px;text-align:right}
+#battlePanel .pill{font-weight:800;letter-spacing:.04em}
+#buildBtn{position:absolute;right:160px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);pointer-events:auto;border:1px solid #9deaff99;border-radius:16px;background:linear-gradient(145deg,#168ac8,#07518d);color:white;padding:13px 15px;font-size:11px;font-weight:1000;box-shadow:0 5px 18px #0008}
+#buildBtn:active{transform:scale(.96)}
+#startCard{border-color:#65dfff88;box-shadow:0 25px 100px #00111fcc,0 0 45px #12a9e533}
+#startCard h1{font-style:italic;text-shadow:0 4px 0 #07111f}
+@media(max-width:520px){#buildBtn{right:140px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:11px 10px}}
+
 </style>
 </head>
 <body>
@@ -146,5 +159,92 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.mesh.position.addScaledVec
 }
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;update(dt,t);renderer.render(scene,camera)}loop();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}addEventListener('resize',resize);
+
+/* HENRYS SHOOTER – arena mode expansion */
+const battlePanel=document.createElement('div');
+battlePanel.id='battlePanel';
+battlePanel.innerHTML='<div class="pill">ZONE <b id="zoneText">100%</b></div><div class="pill">BOTS <b id="botCount">6</b></div><div class="pill">BAU <b id="buildCount">3</b></div>';
+document.querySelector('#hud').appendChild(battlePanel);
+const buildBtn=document.createElement('button');
+buildBtn.id='buildBtn';buildBtn.textContent='DECKUNG BAUEN';
+document.querySelector('#hud').appendChild(buildBtn);
+
+const stormMat=new THREE.MeshBasicMaterial({color:0x35c9ff,transparent:true,opacity:.16,side:THREE.DoubleSide});
+const stormRing=new THREE.Mesh(new THREE.TorusGeometry(72,.42,8,128),new THREE.MeshBasicMaterial({color:0x38d9ff,transparent:true,opacity:.9}));
+stormRing.rotation.x=Math.PI/2;stormRing.position.y=.2;scene.add(stormRing);
+const stormDisk=new THREE.Mesh(new THREE.CircleGeometry(72,96),stormMat);
+stormDisk.rotation.x=-Math.PI/2;stormDisk.position.y=-.22;scene.add(stormDisk);
+const bots=[];
+function spawnBot(i){
+ const g=new THREE.Group();
+ const suit=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.88,4,8),i%2?mat(0x263e55,.65,.25):mat(0x6b4935,.7,.15));
+ suit.position.y=1.05;g.add(suit);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),mat(0xc5d4db,.45,.35));helmet.position.y=1.92;g.add(helmet);
+ const visorMesh=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.1),mat(0x28c9ff,.25,.5));visorMesh.position.set(0,1.96,.27);g.add(visorMesh);
+ const packMesh=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.22),dark);packMesh.position.set(0,1.08,-.38);g.add(packMesh);
+ const a=i/6*Math.PI*2;g.position.set(Math.cos(a)*(25+i*2),0,Math.sin(a)*(25+i*2));scene.add(g);
+ bots.push({g,hp:2,phase:i,alive:true});
+}
+for(let i=0;i<6;i++)spawnBot(i);
+let zoneStart=performance.now(),buildCharges=3,lastBuild=0,stormDamage=0;
+const pickups=[];
+for(let i=0;i<7;i++){
+ const p=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:i%2?0x39e6ff:0x8bff9a,emissive:i%2?0x087ca0:0x16802c,emissiveIntensity:1.2,metalness:.45,roughness:.25}));
+ const a=i*2.399,r=12+(i%4)*8;p.position.set(Math.cos(a)*r,.9,Math.sin(a)*r);scene.add(p);pickups.push(p);
+}
+function buildCover(){
+ const now=performance.now();
+ if(buildCharges<=0){toast('Keine Bau-Ladungen mehr');return}
+ if(now-lastBuild<700){return}
+ lastBuild=now;buildCharges--;document.querySelector('#buildCount').textContent=buildCharges;
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(4.5,2.7,.32),new THREE.MeshStandardMaterial({color:0x4aa8c9,metalness:.35,roughness:.4,transparent:true,opacity:.88}));
+ wall.position.copy(player.position);
+ wall.position.x+=Math.sin(yaw)*3;wall.position.z+=Math.cos(yaw)*3;wall.position.y=1.35;
+ wall.rotation.y=yaw;wall.castShadow=true;scene.add(wall);
+ setTimeout(()=>{scene.remove(wall);wall.geometry.dispose();wall.material.dispose()},18000);
+ toast('Deckung gebaut');
+}
+buildBtn.addEventListener('pointerdown',e=>{e.preventDefault();buildCover()});
+const originalUpdate=update;
+update=function(dt,t){
+ originalUpdate(dt,t);
+ if(!started)return;
+ const elapsed=(performance.now()-zoneStart)/1000;
+ const radius=Math.max(18,72-Math.max(0,elapsed-12)*.22);
+ stormRing.scale.setScalar(radius/72);stormDisk.scale.setScalar(radius/72);
+ document.querySelector('#zoneText').textContent=Math.round(radius/72*100)+'%';
+ if(Math.hypot(player.position.x,player.position.z)>radius){
+   stormDamage+=dt;
+   if(stormDamage>.65){health=Math.max(0,health-2);healthEl.textContent=health;stormDamage=0}
+   if(health<=0){toast('Zone erwischt – Neustart drücken');started=false}
+ }else{stormDamage=0}
+ for(let i=0;i<bots.length;i++){
+   const b=bots[i];if(!b.alive)continue;
+   const dx=player.position.x-b.g.position.x,dz=player.position.z-b.g.position.z;
+   const dist=Math.hypot(dx,dz);
+   b.g.position.x+=Math.sin(t*.7+b.phase)*dt*1.1;
+   b.g.position.z+=Math.cos(t*.8+b.phase)*dt*1.1;
+   b.g.rotation.y=Math.atan2(dx,dz);
+   for(let j=shots.length-1;j>=0;j--){
+     const s=shots[j];
+     if(s.mesh.position.distanceTo(b.g.position.clone().add(new THREE.Vector3(0,1,0)))<1.05){
+       b.hp--;scene.remove(s.mesh);shots.splice(j,1);
+       if(b.hp<=0){b.alive=false;scene.remove(b.g);score+=250;scoreEl.textContent=score;toast('+250 BOT AUSGESCHALTET')}
+       break;
+     }
+   }
+ }
+ document.querySelector('#botCount').textContent=bots.filter(b=>b.alive).length;
+ for(let i=0;i<pickups.length;i++){
+   const p=pickups[i];if(!p)continue;
+   p.rotation.y+=dt*1.5;p.position.y=.9+Math.sin(t*2+i)*.16;
+   if(p.visible&&p.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.8){
+     p.visible=false;
+     if(health<100){health=Math.min(100,health+20);healthEl.textContent=health;toast('+20 ENERGIE')}
+     else{buildCharges=Math.min(5,buildCharges+1);document.querySelector('#buildCount').textContent=buildCharges;toast('Bau-Ladung gefunden')}
+   }
+ }
+};
+
 </script>
 </body></html>
