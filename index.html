@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>HENRYS SHOOTER</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111f;color:#fff;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{font-weight:1000;letter-spacing:.11em;font-size:clamp(15px,3vw,23px);text-shadow:0 3px 16px #000}.brand span{color:#65d7ff}.pill{background:#071321c9;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;font-size:12px;backdrop-filter:blur(12px)}#stats{display:flex;gap:8px}#centerMsg{position:absolute;top:19%;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 3px 14px #000;white-space:nowrap}#centerMsg strong{font-size:clamp(18px,4vw,30px);letter-spacing:.08em}#centerMsg div{font-size:12px;color:#c8d8e8;margin-top:5px}.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:14px;right:14px;display:flex;align-items:end;justify-content:space-between}.pad{width:128px;height:128px;border-radius:50%;background:#c5eaff16;border:2px solid #d5f1ff55;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 24px #fff1}.stick{width:48px;height:48px;border-radius:50%;position:absolute;left:38px;top:38px;background:#d9f4ff99;border:2px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none}.actions{display:grid;grid-template-columns:repeat(2,66px);gap:10px;pointer-events:auto}.act{height:60px;border-radius:18px;border:1px solid #ffffff66;background:#0a1a2dcc;color:#fff;font-weight:900;font-size:11px;box-shadow:0 5px 18px #0006;touch-action:none}.act.primary{background:linear-gradient(145deg,#168ac8,#07518d);border-color:#8ee4ff}.act:active{transform:scale(.96)}#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#07111feF,#102a42dd);padding:22px;z-index:5}#startCard{width:min(520px,100%);padding:30px;border:1px solid #9edfff45;border-radius:26px;background:linear-gradient(145deg,#122b42ee,#071321f2);box-shadow:0 24px 80px #000b;text-align:center}#startCard h1{font-size:clamp(32px,8vw,56px);line-height:.95;margin:8px 0 12px;letter-spacing:-.05em}#startCard h1 span{color:#63d5ff}#startCard p{color:#b9cddd;line-height:1.55;font-size:14px}.startBtn{border:0;border-radius:14px;background:linear-gradient(90deg,#0d83bd,#28b8df);color:white;padding:15px 26px;font-size:15px;font-weight:900;letter-spacing:.08em;width:100%;margin-top:12px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#d4e5efaa;white-space:nowrap}#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.85}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #000}#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}#toast{position:absolute;left:50%;bottom:32%;transform:translateX(-50%);background:#071321d9;border:1px solid #ffffff33;padding:8px 13px;border-radius:10px;font-size:12px;opacity:0;transition:opacity .2s}.desktopHelp{display:none}@media(hover:hover) and (pointer:fine){.desktopHelp{display:block}#hint{bottom:10px}}@media(max-width:420px){.pad{width:112px;height:112px}.stick{left:31px;top:31px}.actions{grid-template-columns:repeat(2,58px);gap:7px}.act{height:54px}.pill{padding:7px 9px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top"><div class="brand">HENRYS <span>SHOOTER</span></div><div id="stats"><div class="pill">◆ <b id="score">0</b> PUNKTE</div><div class="pill">♥ <b id="health">100</b></div></div></div>
+ <div id="centerMsg"><strong>TRAININGSINSEL</strong><div>Finde die leuchtenden Trainingsdrohnen</div></div>
+ <div id="crosshair"></div>
+ <div class="bottom"><div class="pad" id="pad"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="jump">SPRINGEN</button><button class="act primary" id="fire">ENERGIE</button><button class="act" id="run">SPRINT</button><button class="act" id="reset">NEUSTART</button></div></div>
+ <div id="hint">Linker Stick: bewegen · Rechte Bildschirmhälfte: Kamera drehen · ENERGIE: Trainingsdrohnen treffen</div><div id="toast"></div>
+</div>
+<div id="start"><div id="startCard"><div class="brand">HENRYS <span>SHOOTER</span></div><h1>DROP IN.<br><span>LEVEL UP.</span></h1><p>Dein 3D-Browser-Shooter startet auf einer weitläufigen Trainingsinsel. Erkunde die Umgebung, springe über Hindernisse und triff die schwebenden Trainingsdrohnen.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Bildschirmseite zum Umschauen.</p><button class="startBtn" id="play">SPIEL STARTEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Leertaste springen · Maus zum Umschauen · Klick zum Energie-Schuss</p></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7dc);scene.fog=new THREE.Fog(0x9bc7dc,65,190);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x40513d,2.1));const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;scene.add(sun);
+const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const grass=mat(0x527b55),sand=mat(0xc8b98c),rock=mat(0x68777a),bark=mat(0x59402b),leaf=mat(0x315e45),leaf2=mat(0x477b50),concrete=mat(0x7d8b91),blue=mat(0x267ca2,.45,.25),white=mat(0xe4edf0,.5),dark=mat(0x172b38,.55,.3),glow=new THREE.MeshBasicMaterial({color:0x62e8ff});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260,1,1),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
+const island=new THREE.Mesh(new THREE.CylinderGeometry(82,73,9,64),grass);island.position.y=-5;island.receiveShadow=true;scene.add(island);
+const beach=new THREE.Mesh(new THREE.TorusGeometry(77,.9,8,100),sand);beach.rotation.x=Math.PI/2;beach.position.y=-.18;scene.add(beach);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x267b9c,roughness:.28,metalness:.15}));water.rotation.x=-Math.PI/2;water.position.y=-5.8;scene.add(water);
+function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.6*s,7),bark);trunk.position.set(x,1.0*s,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.45-i*.13)*s,1),i===1?leaf2:leaf);crown.position.set(x,(2.3+i*.72)*s,z);crown.castShadow=true;scene.add(crown)}}
+let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<68;i++){const a=rand()*Math.PI*2,r=23+rand()*49,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>70)continue;tree(x,z,.65+rand()*.65)}
+// Hills and rock formations
+for(let i=0;i<15;i++){const a=rand()*Math.PI*2,r=27+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2+rand()*7;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(h,1),rock);b.position.set(x,h*.38,z);b.scale.y=.7;b.rotation.y=rand()*3;b.castShadow=true;b.receiveShadow=true;scene.add(b)}
+// Small landing buildings and a central outpost
+function building(x,z,w,d,h,color=concrete){box(x,h/2,z,w,h,d,mat(color));box(x,h+.16,z,w+.25,.32,d+.25,dark);box(x,h*.57,z-d*.501-.03,w*.34,h*.38,.12,blue);box(x,h*.56,z+d*.501+.03,w*.34,h*.38,.12,blue)}
+building(0,-18,13,10,5,0x657983);building(-25,7,9,8,4,0x8c9a9d);building(27,16,11,9,4,0x7d8d91);building(9,34,8,7,3.5,0x8e9996);
+for(let i=0;i<8;i++){const x=-48+i*13;box(x,.5,-47,5,1,1.2,white)}
+// Rocks, crates and paths
+for(let i=0;i<18;i++){let x=(rand()-.5)*95,z=(rand()-.5)*95;if(Math.hypot(x,z)<13)continue;box(x,.7,z,1.5+rand()*1.5,1.4,1.5+rand()*1.5,i%3?bark:concrete)}
+const path=new THREE.Mesh(new THREE.RingGeometry(9,11,64),sand);path.rotation.x=-Math.PI/2;path.position.y=-.24;scene.add(path);
+// Player avatar, intentionally stylized and non-realistic
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,5,9),blue);body.position.y=1.15;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xd5a47f));head.position.y=2.05;head.castShadow=true;player.add(head);
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.12),dark);visor.position.set(0,2.08,.29);player.add(visor);
+const pack=new THREE.Mesh(new THREE.BoxGeometry(.62,.72,.28),dark);pack.position.set(0,1.2,-.48);player.add(pack);
+const tool=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.8,8),white);tool.rotation.x=Math.PI/2;tool.position.set(.5,1.35,.48);player.add(tool);
+player.position.set(0,0,5);
+const drones=[];const droneGeo=new THREE.IcosahedronGeometry(.55,1);
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=16+(i%3)*7;const g=new THREE.Group();const core=new THREE.Mesh(droneGeo,glow);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,24),new THREE.MeshBasicMaterial({color:0xd9faff}));g.add(ring);const light=new THREE.PointLight(0x4fe7ff,1.5,7);g.add(light);g.position.set(Math.cos(a)*r,2.2+(i%4)*.5,Math.sin(a)*r);scene.add(g);drones.push({g,alive:true,phase:i})}
+const shots=[];const shotMat=new THREE.MeshBasicMaterial({color:0x7cecff});
+let score=0,health=100,yaw=0,pitch=.12,vy=0,onGround=true,started=false,moveX=0,moveY=0,sprinting=false,lastFire=0;
+const scoreEl=document.querySelector('#score'),healthEl=document.querySelector('#health'),toastEl=document.querySelector('#toast');
+function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.style.opacity=0,1100)}
+function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,.9);scene.add(mesh);shots.push({mesh,dir,life:0});}
+function jump(){if(onGround){vy=8.5;onGround=false}}
+const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let padId=null;
+function padMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=r.width*.34;if(l>max){dx=dx/l*max;dy=dy/l*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
+pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(padId);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padMove(e)});function padEnd(e){if(e.pointerId!==padId)return;padId=null;moveX=moveY=0;stick.style.transform='translate(0,0)'}pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
+let lookId=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){if(started)fire();return}if(e.clientX>innerWidth*.38){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId)}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-.55,Math.min(.7,pitch+dy*.0045))});function lookEnd(e){if(e.pointerId===lookId)lookId=null}renderer.domElement.addEventListener('pointerup',lookEnd);renderer.domElement.addEventListener('pointercancel',lookEnd);
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});document.querySelector('#run').addEventListener('pointerdown',()=>sprinting=true);document.querySelector('#run').addEventListener('pointerup',()=>sprinting=false);document.querySelector('#run').addEventListener('pointercancel',()=>sprinting=false);document.querySelector('#reset').addEventListener('click',()=>{player.position.set(0,0,5);yaw=0;pitch=.12;toast('Position zurückgesetzt')});
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').style.display='none';started=true;toast('Viel Erfolg auf der Insel!')});
+function update(dt,t){if(!started)return;let ix=moveX+(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=moveY+(keys.KeyS?1:0)-(keys.KeyW?1:0);const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}const speed=sprinting||keys.ShiftLeft?10:6;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-70,70);player.position.z=THREE.MathUtils.clamp(player.position.z,-70,70);if(len>.08)player.rotation.y=Math.atan2(ix,iz)+yaw;
+vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
+const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,player.position.y+4.4+pitch*2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
+drones.forEach(d=>{if(d.alive){d.g.position.y=2.2+Math.sin(t*1.6+d.phase)*.45;d.g.rotation.y+=dt*.8;d.g.rotation.z=Math.sin(t+d.phase)*.15}});
+for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.mesh.position.addScaledVector(s.dir,34*dt);s.life+=dt;let hit=false;for(const d of drones){if(d.alive&&s.mesh.position.distanceTo(d.g.position)<.8){d.alive=false;scene.remove(d.g);score+=100;scoreEl.textContent=score;toast('+100 PUNKTE');hit=true;break}}if(hit||s.life>2.3){scene.remove(s.mesh);shots.splice(i,1)}}
+}
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;update(dt,t);renderer.render(scene,camera)}loop();
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))}addEventListener('resize',resize);
+</script>
+</body></html>
