@@ -180,12 +180,12 @@ const buildBtn=document.createElement('button');
 buildBtn.id='buildBtn';buildBtn.textContent='DECKUNG BAUEN';
 document.querySelector('#hud').appendChild(buildBtn);
 
-const stormMat=new THREE.MeshBasicMaterial({color:0x35c9ff,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false});
-const stormRing=new THREE.Mesh(new THREE.TorusGeometry(220,1.25,12,192),new THREE.MeshBasicMaterial({color:0x38d9ff,transparent:true,opacity:.95}));
+const stormMat=new THREE.MeshBasicMaterial({color:0x8b35ff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false});
+const stormRing=new THREE.Mesh(new THREE.TorusGeometry(220,1.25,12,192),new THREE.MeshBasicMaterial({color:0xc56bff,transparent:true,opacity:.95}));
 stormRing.rotation.x=Math.PI/2;stormRing.position.y=.25;scene.add(stormRing);
 const stormDisk=new THREE.Mesh(new THREE.CircleGeometry(220,128),stormMat);
 stormDisk.rotation.x=-Math.PI/2;stormDisk.position.y=-.24;scene.add(stormDisk);
-const stormWall=new THREE.Mesh(new THREE.CylinderGeometry(220,220,72,128,1,true),new THREE.MeshBasicMaterial({color:0x20bfff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+const stormWall=new THREE.Mesh(new THREE.CylinderGeometry(220,220,72,128,1,true),new THREE.MeshBasicMaterial({color:0x8b35ff,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));
 stormWall.position.y=35;scene.add(stormWall);
 const bots=[];
 function spawnBot(i){
