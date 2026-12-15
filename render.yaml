@@ -1,0 +1,29 @@
+databases:
+  - name: henrys-shooter-db
+    databaseName: henrys_shooter
+    user: henrys_shooter
+    plan: free
+
+services:
+  - type: web
+    name: henrys-shooter-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: henrys-shooter-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: henrys-shooter
+    runtime: static
+    plan: free
+    buildCommand: ""
+    staticPublishPath: .
