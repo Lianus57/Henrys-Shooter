@@ -31,35 +31,26 @@
 
 #lookPad{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 145px);width:112px;height:112px;border-radius:50%;background:#c5eaff16;border:2px solid #d5f1ff55;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 24px #fff1}
 #lookStick{width:44px;height:44px;border-radius:50%;position:absolute;left:32px;top:32px;background:#d9f4ff99;border:2px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none}
-/* Der rechte Kamera-Joystick bleibt auch auf großen iPad-Displays sichtbar. */
-#lookPad{display:block;z-index:4;width:124px;height:124px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 154px);background:rgba(80,190,255,.2);border:2px solid #8ce5ff;box-shadow:0 0 24px #18baff55,inset 0 0 24px #fff2}
-#lookStick{width:48px;height:48px;left:36px;top:36px;background:#d9f4ffcc;border:2px solid #fff;box-shadow:0 4px 18px #000b}
-@media(max-width:420px){#lookPad{width:112px;height:112px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 142px)}#lookStick{width:44px;height:44px;left:32px;top:32px}}
+@media(min-width:700px){#lookPad{display:none}}
 
-/* TYCOON conversion */
-#crosshair,#battlePanel,#buildBtn{display:none!important}
-#stats{display:none!important}
-.bottom .actions{display:none!important}
+/* HENRYS TYCOON UI */
+#crosshair,#battlePanel,#buildBtn,#stats{display:none!important}
 #centerMsg{display:none!important}
-#hud .top{justify-content:flex-start}
-#lookPad{opacity:.55}
-#tycoonHud{position:fixed;z-index:8;top:66px;left:14px;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:min(270px,65vw)}
-.ty-pill{background:#071321e8;border:1px solid #78e5bd88;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;box-shadow:0 5px 20px #0007;backdrop-filter:blur(8px)}
+.bottom .actions{display:none!important}
+#tycoonHud{position:fixed;z-index:8;top:66px;left:14px;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.ty-pill{background:#071321e8;border:1px solid #78e5bd88;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;box-shadow:0 5px 20px #0007}
 .ty-pill b{color:#8cffc6}
 #tycoonActions{position:fixed;z-index:9;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:9px;width:132px}
 .ty-btn{border:1px solid #b5ffdc88;border-radius:15px;background:linear-gradient(145deg,#168c68,#07513f);color:#fff;padding:13px 10px;font-weight:1000;font-size:12px;box-shadow:0 6px 20px #0008;touch-action:manipulation}
 .ty-btn.gold{background:linear-gradient(145deg,#c58c26,#78500b);border-color:#ffe19b}
-#tycoonShop{position:fixed;z-index:30;inset:0;background:#020913d9;display:none;place-items:center;padding:15px;backdrop-filter:blur(8px)}
-#tycoonShopCard{width:min(520px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#153b36,#071b1a);border:1px solid #8bffca88;border-radius:22px;padding:20px;box-shadow:0 20px 70px #000c}
+#tycoonShop{position:fixed;z-index:30;inset:0;background:#020913df;display:none;place-items:center;padding:15px}
+#tycoonShopCard{width:min(520px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#153b36,#071b1a);border:1px solid #8bffca88;border-radius:22px;padding:20px}
 #tycoonShopCard h2{margin:0 0 6px;color:#a6ffd4}
-#tycoonShopCard p{color:#c6e8d8;font-size:13px}
 .ty-upgrade{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff20}
 .ty-upgrade small{display:block;color:#b5d7c8;margin-top:3px}
 .ty-buy{border:0;border-radius:10px;background:#1a9c70;color:white;padding:10px 12px;font-weight:900;min-width:92px}
 #tyClose{width:100%;margin-top:14px;padding:12px;border:0;border-radius:11px;background:#294e43;color:#fff;font-weight:900}
-#startCard .brand span{color:#85ffc4}
-#startCard{border-color:#7dffc188}
-@media(max-width:420px){#tycoonHud{top:60px;left:8px}.ty-pill{padding:7px 9px;font-size:11px}#tycoonActions{right:9px;width:116px}.ty-btn{padding:12px 7px;font-size:11px}}
+@media(max-width:520px){#tycoonHud{top:60px;left:8px}.ty-pill{padding:7px 9px;font-size:11px}#tycoonActions{right:9px;width:116px}.ty-btn{padding:12px 7px;font-size:11px}}
 
 </style>
 </head>
@@ -72,7 +63,7 @@
  <div class="bottom"><div class="pad" id="pad"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="jump">SPRINGEN</button><button class="act primary" id="fire">ENERGIE</button><button class="act" id="run">SPRINT</button><button class="act" id="reset">NEUSTART</button></div></div><div id="lookPad" aria-label="Umschauen"><div id="lookStick"></div></div>
  <div id="hint">Linker Stick: bewegen · Rechter Stick: umschauen · Maus bewegen: Kamera drehen · Energie: feuern</div><div id="toast"></div>
 </div>
-<div id="controlsModal"><div id="controlsCard"><h2>TASTATUR-STEUERUNG</h2><div class="keyrow"><span class="key">W</span><span>Vorwärts</span></div><div class="keyrow"><span class="key">S</span><span>Rückwärts</span></div><div class="keyrow"><span class="key">A / D</span><span>Links / Rechts</span></div><div class="keyrow"><span class="key">LEERTASTE</span><span>Springen</span></div><div class="keyrow"><span class="key">SHIFT</span><span>Sprinten</span></div><div class="keyrow"><span class="key">MAUS BEWEGEN</span><span>Kamera drehen (Mausklick zum Aktivieren)</span></div><div class="keyrow"><span class="key">RECHTER STICK</span><span>Auf iPad umschauen</span></div><div class="keyrow"><span class="key">LINKSKLICK</span><span>Energie abfeuern</span></div><button id="closeControls">SCHLIESSEN</button></div></div><div id="start"><div id="startCard"><div class="brand">HENRYS <span>TYCOON</span></div><h1>SAMMELN.<br><span>PRODUZIEREN.</span></h1><p>Willkommen auf deiner Energie-Insel! Sammle leuchtende Kristalle, bringe sie zur Basis und verkaufe sie. Kaufe bessere Ausrüstung, Sammelroboter und Produktionsmaschinen, damit dein Tycoon immer weiter wächst.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Seite zum Umschauen. Sammeln passiert automatisch in deiner Nähe.</p><button class="startBtn" id="play">TYCOON STARTEN</button><button class="startBtn" id="showControls" style="background:#18374d;border:1px solid #68dfff66;margin-top:8px">STEUERUNG ANZEIGEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Maus zum Umschauen</p></div>
+<div id="controlsModal"><div id="controlsCard"><h2>TASTATUR-STEUERUNG</h2><div class="keyrow"><span class="key">W</span><span>Vorwärts</span></div><div class="keyrow"><span class="key">S</span><span>Rückwärts</span></div><div class="keyrow"><span class="key">A / D</span><span>Links / Rechts</span></div><div class="keyrow"><span class="key">LEERTASTE</span><span>Springen</span></div><div class="keyrow"><span class="key">SHIFT</span><span>Sprinten</span></div><div class="keyrow"><span class="key">MAUS BEWEGEN</span><span>Kamera drehen (Mausklick zum Aktivieren)</span></div><div class="keyrow"><span class="key">RECHTER STICK</span><span>Auf iPad umschauen</span></div><div class="keyrow"><span class="key">LINKSKLICK</span><span>Energie abfeuern</span></div><button id="closeControls">SCHLIESSEN</button></div></div><div id="start"><div id="startCard"><div class="brand">HENRYS <span>TYCOON</span></div><h1>SAMMELN.<br><span>PRODUZIEREN.</span></h1><p>Willkommen auf deiner Energie-Insel! Sammle Kristalle, verkaufe sie an der Basis und investiere in Roboter und Fabriken.</p><p><b>iPad:</b> linker Stick zum Laufen, rechte Bildschirmseite zum Umschauen.</p><button class="startBtn" id="play">TYCOON STARTEN</button><button class="startBtn" id="showControls" style="background:#18374d;border:1px solid #68dfff66;margin-top:8px">STEUERUNG ANZEIGEN</button><div class="desktopHelp"><p>Tastatur: WASD bewegen · Maus zum Umschauen</p></div>
 <div id="accountBox">
 <h3>SPIELER-ACCOUNT</h3>
 <input id="accountUsername" autocomplete="username" maxlength="20" placeholder="Spielername (3–20 Zeichen)">
@@ -81,84 +72,7 @@
 <div id="accountStatus">Noch nicht angemeldet.</div>
 </div>
 </div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-/* HENRYS TYCOON: Sammeln -> Verkaufen -> Automatisieren */
-const legacyUpdate=originalUpdate;
-battlePanel.remove();buildBtn.remove();
-stormRing.visible=false;stormDisk.visible=false;stormWall.visible=false;
-bots.forEach(b=>{scene.remove(b.g);b.alive=false});
-pickups.forEach(p=>{scene.remove(p);p.visible=false});
-drones.forEach(d=>{scene.remove(d.g);d.alive=false});
-document.querySelector('#crosshair').style.display='none';
-document.querySelector('#hint').textContent='Linker Stick: bewegen · Rechte Seite: umschauen · Sammeln: automatisch';
-document.querySelector('.brand').innerHTML='HENRYS <span>TYCOON</span>';
-document.querySelector('#hudControls').style.display='none';
-document.querySelector('#lookPad').style.opacity='.35';
-const tyState={cash:0,bag:0,capacity:20,tool:1,value:1,speed:1,robots:0,machines:0,level:1,total:0};
-try{Object.assign(tyState,JSON.parse(localStorage.getItem('henrysTycoonSave')||'{}'))}catch(e){}
-const fmt=n=>Math.floor(n).toLocaleString('de-DE');
-const tyHud=document.createElement('div');tyHud.id='tycoonHud';
-tyHud.innerHTML='<div class="ty-pill">GELD: <b id="tyCash">0</b> $</div><div class="ty-pill">ENERGIE: <b id="tyBag">0</b> / <span id="tyCapacity">20</span></div><div class="ty-pill">WERT PRO KRISTALL: <b id="tyValue">1</b> $</div><div class="ty-pill">ROBoter: <b id="tyRobots">0</b> · MASCHINEN: <b id="tyMachines">0</b></div>';
-document.querySelector('#hud').appendChild(tyHud);
-const tyActions=document.createElement('div');tyActions.id='tycoonActions';
-tyActions.innerHTML='<button class="ty-btn gold" id="tySell">ENERGIE VERKAUFEN</button><button class="ty-btn" id="tyShopOpen">UPGRADES & SHOP</button><button class="ty-btn" id="tyBase">ZUR BASIS</button>';
-document.body.appendChild(tyActions);
-const shop=document.createElement('div');shop.id='tycoonShop';
-shop.innerHTML='<div id="tycoonShopCard"><h2>TYCOON-SHOP</h2><p>Investiere deine Einnahmen in bessere Ausrüstung und automatische Produktion.</p><div id="tyShopItems"></div><button id="tyClose">WEITER SPIELEN</button></div>';
-document.body.appendChild(shop);
-const baseMat=new THREE.MeshStandardMaterial({color:0x1d6650,roughness:.48,metalness:.25});
-const baseGlow=new THREE.MeshBasicMaterial({color:0x8cffc6});
-const base=new THREE.Group();
-const baseFloor=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.35,48),baseMat);baseFloor.position.y=.12;base.add(baseFloor);
-const baseCore=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.2,4,12),new THREE.MeshStandardMaterial({color:0x8fc7b2,metalness:.55,roughness:.3}));baseCore.position.y=2;base.add(baseCore);
-const baseTop=new THREE.Mesh(new THREE.ConeGeometry(2.7,1.5,12),baseGlow);baseTop.position.y=4.7;base.add(baseTop);
-const sellRing=new THREE.Mesh(new THREE.TorusGeometry(5.2,.22,10,48),new THREE.MeshBasicMaterial({color:0xffd66b}));sellRing.rotation.x=Math.PI/2;sellRing.position.y=.42;base.add(sellRing);
-base.position.set(0,0,-8);scene.add(base);
-const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sc=signCanvas.getContext('2d');sc.fillStyle='#06251c';sc.fillRect(0,0,512,128);sc.font='bold 54px Arial';sc.textAlign='center';sc.fillStyle='#a5ffd1';sc.fillText('ENERGIE-DEPOT',256,82);
-const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(10,2.5),new THREE.MeshBasicMaterial({map:signTex,transparent:true}));sign.position.set(0,5.5,-4.8);base.add(sign);
-const nodes=[];
-const crystalMat=new THREE.MeshStandardMaterial({color:0x65f4c0,emissive:0x0d9b6b,emissiveIntensity:1.6,metalness:.35,roughness:.22});
-const rareMat=new THREE.MeshStandardMaterial({color:0xffd76b,emissive:0xb76b08,emissiveIntensity:1.8,metalness:.45,roughness:.18});
-for(let i=0;i<54;i++){
- const a=i*2.399,r=17+(i%9)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;
- const rare=i%11===0;
- const g=new THREE.Group();
- const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(rare?.8:.52,0),rare?rareMat:crystalMat);crystal.position.y=.8;crystal.rotation.y=a;g.add(crystal);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(rare?1.05:.75,.045,8,24),new THREE.MeshBasicMaterial({color:rare?0xffe6a1:0xb2ffe0}));ring.position.y=.55;ring.rotation.x=Math.PI/2;g.add(ring);
- const light=new THREE.PointLight(rare?0xffc65a:0x3cffb0,rare?1.3:.55,5);light.position.y=1;g.add(light);
- g.position.set(x,0,z);scene.add(g);nodes.push({g,rare,active:true,phase:i,respawn:0});
-}
-const factoryGroup=new THREE.Group();factoryGroup.position.set(12,0,-8);scene.add(factoryGroup);
-function buildFactoryVisual(){
- const body=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,3),new THREE.MeshStandardMaterial({color:0x526a72,metalness:.6,roughness:.35}));body.position.y=1.25;factoryGroup.add(body);
- for(let i=0;i<3;i++){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2.8,10),new THREE.MeshStandardMaterial({color:0x8cffc6,emissive:0x176b4a,metalness:.5}));pipe.position.set(-1.1+i*1.1,3.3,0);factoryGroup.add(pipe)}
- const belt=new THREE.Mesh(new THREE.BoxGeometry(5,.25,1.4),new THREE.MeshStandardMaterial({color:0x172b32,metalness:.4}));belt.position.set(0,.35,2.1);factoryGroup.add(belt);
-}
-buildFactoryVisual();
-const shopDefs=[
- {id:'capacity',name:'Größerer Energietank',desc:'Mehr Kristalle pro Runde transportieren.',cost:()=>Math.floor(35*Math.pow(1.7,tyState.capacity/20-1)),buy:()=>{tyState.capacity+=10}},
- {id:'tool',name:'Besserer Sammler',desc:'Jeder Kristall bringt mehr Geld.',cost:()=>Math.floor(60*Math.pow(1.8,tyState.tool-1)),buy:()=>{tyState.tool++;tyState.value+=1}},
- {id:'speed',name:'Turbo-Stiefel',desc:'Schneller über die Insel laufen.',cost:()=>Math.floor(75*Math.pow(1.75,tyState.speed-1)),buy:()=>{tyState.speed++;}},
- {id:'robot',name:'Sammelroboter',desc:'Verdient automatisch Geld für dich.',cost:()=>Math.floor(150*Math.pow(1.85,tyState.robots)),buy:()=>{tyState.robots++}},
- {id:'machine',name:'Energie-Fabrik',desc:'Produziert automatisch zusätzliche Energie-Credits.',cost:()=>Math.floor(300*Math.pow(2,tyState.machines)),buy:()=>{tyState.machines++}},
- {id:'sector',name:'Insel-Erweiterung',desc:'Schaltet weiter entfernte, wertvollere Kristalle frei.',cost:()=>Math.floor(500*Math.pow(2.2,tyState.level-1)),buy:()=>{tyState.level++}}
-];
-function refreshTycoon(){
- document.querySelector('#tyCash').textContent=fmt(tyState.cash);
- document.querySelector('#tyBag').textContent=fmt(tyState.bag);
- document.querySelector('#tyCapacity').textContent=fmt(tyState.capacity);
- document.querySelector('#tyValue').textContent=fmt(tyState.value);
- document.querySelector('#tyRobots').textContent=tyState.robots;
- document.querySelector('#tyMachines').textContent=tyState.machines;
- document.querySelector('#score').textContent=fmt(tyState.total);
- document.querySelector('#health').textContent='—';
-}
-function renderShop(){
- const host=document.querySelector('#tyShopItems');host.innerHTML='';
- for(const d of shopDefs){
-  const cost=d.cost();const row=document.createElement('div');row.className='ty-upgrade';
-  const info=document.createElement('div');info.innerHTML='<b>'+d.name+'</b><small>'+d.desc+'</small>';
-  const btn=document.createElement('button');btn.className='ty-buy';btn.textContent=fmt(cost)+' 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -354,7 +268,7 @@ function updateOnline(dt,t){
  onlineBadge.textContent='ONLINE: '+(remotePlayers.size+1);
 }
 
-function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
+function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;camera.updateMatrixWorld(true);const dir=new THREE.Vector3();camera.getWorldDirection(dir).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
 function jump(){if(onGround){vy=8.5;onGround=false}}
 const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let padId=null;
 function padMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=r.width*.34;if(l>max){dx=dx/l*max;dy=dy/l*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
@@ -383,7 +297,7 @@ vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;v
 const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,player.position.y+4.4+pitch*2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
 drones.forEach(d=>{if(d.alive){d.g.position.y=2.2+Math.sin(t*1.6+d.phase)*.45;d.g.rotation.y+=dt*.8;d.g.rotation.z=Math.sin(t+d.phase)*.15}});
 for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.mesh.position.addScaledVector(s.dir,34*dt);s.life+=dt;let hit=false;for(const d of drones){if(d.alive&&s.mesh.position.distanceTo(d.g.position)<.8){d.alive=false;scene.remove(d.g);score+=100;scoreEl.textContent=score;toast('+100 PUNKTE');hit=true;break}}if(hit||s.life>2.3){scene.remove(s.mesh);shots.splice(i,1)}}
-updateOnline(dt,t);
+updateOnline(dt,t);tyTick(dt,t);
 }
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;update(dt,t);renderer.render(scene,camera)}loop();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))}addEventListener('resize',resize);
@@ -439,7 +353,6 @@ const originalUpdate=update;
 update=function(dt,t){
  originalUpdate(dt,t);
  if(!started)return;
- return; // Alte Battle-Royale-Zone und Bot-Kämpfe sind im Tycoon deaktiviert.
  const elapsed=(performance.now()-zoneStart)/1000;
  const radius=Math.max(58,220-Math.max(0,elapsed-18)*.42);
  stormRing.scale.setScalar(radius/220);stormDisk.scale.setScalar(radius/220);stormWall.scale.set(radius/220,1,radius/220);
@@ -477,373 +390,60 @@ update=function(dt,t){
  }
 };
 
-</script>
-</body></html>;
-  btn.addEventListener('click',()=>{const price=d.cost();if(tyState.cash<price){toast('Noch nicht genug Geld');return}tyState.cash-=price;d.buy();toast(d.name+' gekauft!');renderShop();refreshTycoon();saveTycoon()});
-  row.append(info,btn);host.appendChild(row);
- }
-}
-function saveTycoon(){try{localStorage.setItem('henrysTycoonSave',JSON.stringify(tyState))}catch(e){}}
-function sellEnergy(){
- if(Math.hypot(player.position.x,player.position.z+8)>9){toast('Geh zum grünen Energie-Depot!');return}
- if(tyState.bag<=0){toast('Dein Tank ist leer');return}
- const earned=Math.floor(tyState.bag*tyState.value);tyState.cash+=earned;tyState.total+=earned;tyState.bag=0;
- toast('+'+fmt(earned)+' $ verkauft!');refreshTycoon();saveTycoon();
-}
-document.querySelector('#tySell').addEventListener('click',sellEnergy);
-document.querySelector('#tyShopOpen').addEventListener('click',()=>{renderShop();shop.style.display='grid'});
-document.querySelector('#tyClose').addEventListener('click',()=>shop.style.display='none');
-document.querySelector('#tyBase').addEventListener('click',()=>{player.position.set(0,0,-1);toast('Zur Basis zurückgekehrt')});
-shop.addEventListener('pointerdown',e=>{if(e.target===shop)shop.style.display='none'});
-let tyAutoSave=0,tyIncomeTimer=0;
-function tycoonUpdate(dt,t){
+
+/* HENRYS TYCOON – runs inside the Three.js module scope */
+const tyState={cash:0,bag:0,capacity:20,value:1,tool:1,speed:1,robots:0,machines:0,total:0};
+try{const saved=JSON.parse(localStorage.getItem('henrysTycoonSave')||'null');if(saved&&typeof saved==='object')Object.assign(tyState,saved)}catch(e){}
+const tyFmt=n=>Math.floor(n).toLocaleString('de-DE');
+const tyHud=document.createElement('div');tyHud.id='tycoonHud';
+tyHud.innerHTML='<div class="ty-pill">GELD: <b id="tyCash">0</b> $</div><div class="ty-pill">ENERGIE: <b id="tyBag">0</b> / <span id="tyCapacity">20</span></div><div class="ty-pill">WERT: <b id="tyValue">1</b> $ / Kristall</div><div class="ty-pill">ROBOTER: <b id="tyRobots">0</b> · FABRIKEN: <b id="tyMachines">0</b></div>';
+document.querySelector('#hud').appendChild(tyHud);
+const tyActions=document.createElement('div');tyActions.id='tycoonActions';
+tyActions.innerHTML='<button class="ty-btn gold" id="tySell">ENERGIE VERKAUFEN</button><button class="ty-btn" id="tyShopOpen">UPGRADES & SHOP</button><button class="ty-btn" id="tyBase">ZUR BASIS</button>';
+document.body.appendChild(tyActions);
+const tyShop=document.createElement('div');tyShop.id='tycoonShop';
+tyShop.innerHTML='<div id="tycoonShopCard"><h2>TYCOON-SHOP</h2><p>Kaufe Upgrades und automatisiere deine Einnahmen.</p><div id="tyShopItems"></div><button id="tyClose">WEITER SPIELEN</button></div>';
+document.body.appendChild(tyShop);
+const tyBase=new THREE.Group();
+const tyBaseMat=new THREE.MeshStandardMaterial({color:0x1d6650,roughness:.48,metalness:.25});
+const tyFloor=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.35,40),tyBaseMat);tyFloor.position.y=.12;tyBase.add(tyFloor);
+const tyCore=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.2,4,12),new THREE.MeshStandardMaterial({color:0x8fc7b2,metalness:.55,roughness:.3}));tyCore.position.y=2;tyBase.add(tyCore);
+const tyCap=new THREE.Mesh(new THREE.ConeGeometry(2.7,1.5,12),new THREE.MeshBasicMaterial({color:0x8cffc6}));tyCap.position.y=4.7;tyBase.add(tyCap);
+const tySellRing=new THREE.Mesh(new THREE.TorusGeometry(5.2,.22,10,40),new THREE.MeshBasicMaterial({color:0xffd66b}));tySellRing.rotation.x=Math.PI/2;tySellRing.position.y=.42;tyBase.add(tySellRing);
+tyBase.position.set(0,0,-8);scene.add(tyBase);
+const tyNodes=[],tyCrystalMat=new THREE.MeshStandardMaterial({color:0x65f4c0,emissive:0x0d9b6b,emissiveIntensity:1.6,metalness:.35,roughness:.22}),tyRareMat=new THREE.MeshStandardMaterial({color:0xffd76b,emissive:0xb76b08,emissiveIntensity:1.8});
+for(let i=0;i<55;i++){const a=i*2.399,r=17+(i%9)*7,g=new THREE.Group(),rare=i%11===0;const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(rare?.8:.52,0),rare?tyRareMat:tyCrystalMat);crystal.position.y=.8;g.add(crystal);const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,22),new THREE.MeshBasicMaterial({color:rare?0xffe6a1:0xb2ffe0}));ring.position.y=.55;ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);tyNodes.push({g,rare,active:true,respawn:0,phase:i})}
+const tyFactory=new THREE.Group();tyFactory.position.set(12,0,-8);scene.add(tyFactory);
+const tyMachine=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,3),new THREE.MeshStandardMaterial({color:0x526a72,metalness:.6,roughness:.35}));tyMachine.position.y=1.25;tyFactory.add(tyMachine);
+for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,2.8,10),new THREE.MeshStandardMaterial({color:0x8cffc6,emissive:0x176b4a}));p.position.set(-1.1+i*1.1,3.3,0);tyFactory.add(p)}
+function tySave(){try{localStorage.setItem('henrysTycoonSave',JSON.stringify(tyState))}catch(e){}}
+function tyRefresh(){for(const [id,v] of Object.entries({tyCash:tyFmt(tyState.cash),tyBag:tyFmt(tyState.bag),tyCapacity:tyFmt(tyState.capacity),tyValue:tyFmt(tyState.value),tyRobots:tyState.robots,tyMachines:tyState.machines}))document.getElementById(id).textContent=v}
+const tyDefs=[
+{name:'Größerer Energietank',desc:'10 zusätzliche Kristallplätze.',cost:()=>Math.floor(35*Math.pow(1.7,(tyState.capacity-20)/10)),buy:()=>tyState.capacity+=10},
+{name:'Besserer Sammler',desc:'Jeder Kristall ist mehr wert.',cost:()=>Math.floor(60*Math.pow(1.8,tyState.tool-1)),buy:()=>{tyState.tool++;tyState.value++}},
+{name:'Turbo-Stiefel',desc:'Du läufst schneller.',cost:()=>Math.floor(75*Math.pow(1.75,tyState.speed-1)),buy:()=>tyState.speed++},
+{name:'Sammelroboter',desc:'Verdient automatisch 2 $ pro Sekunde.',cost:()=>Math.floor(150*Math.pow(1.85,tyState.robots)),buy:()=>tyState.robots++},
+{name:'Energie-Fabrik',desc:'Verdient automatisch 5 $ pro Sekunde.',cost:()=>Math.floor(300*Math.pow(2,tyState.machines)),buy:()=>tyState.machines++}
+];
+function tyRenderShop(){const host=document.getElementById('tyShopItems');host.innerHTML='';for(const d of tyDefs){const row=document.createElement('div');row.className='ty-upgrade';const info=document.createElement('div');info.innerHTML='<b>'+d.name+'</b><small>'+d.desc+'</small>';const btn=document.createElement('button');btn.className='ty-buy';btn.textContent=tyFmt(d.cost())+' </html>;btn.onclick=()=>{const cost=d.cost();if(tyState.cash<cost){toast('Noch nicht genug Geld');return}tyState.cash-=cost;d.buy();tyRenderShop();tyRefresh();tySave();toast('Upgrade gekauft!')};row.append(info,btn);host.appendChild(row)}}
+function tySell(){if(Math.hypot(player.position.x,player.position.z+8)>10){toast('Geh zum Energie-Depot!');return}if(!tyState.bag){toast('Dein Tank ist leer');return}const gain=tyState.bag*tyState.value;tyState.cash+=gain;tyState.total+=gain;tyState.bag=0;tyRefresh();tySave();toast('+'+tyFmt(gain)+' $ verkauft!')}
+document.getElementById('tySell').onclick=tySell;
+document.getElementById('tyShopOpen').onclick=()=>{tyRenderShop();tyShop.style.display='grid'};
+document.getElementById('tyClose').onclick=()=>tyShop.style.display='none';
+tyShop.addEventListener('pointerdown',e=>{if(e.target===tyShop)tyShop.style.display='none'});
+document.getElementById('tyBase').onclick=()=>{player.position.set(0,0,-1);toast('Zur Basis zurückgekehrt')};
+let tyAutoTimer=0,tySaveTimer=0;
+function tyTick(dt,t){
  if(!started)return;
- // Nur die normale 3D-Bewegung und Kamera weiterverwenden; Kampf-System bleibt aus.
- legacyUpdate(dt,t);
- if(!started)return;
- const speedBonus=1+Math.min(tyState.speed-1,12)*.12;
- // Die Bewegung wird in der Basis-Update-Funktion berechnet; Stiefel-Upgrade gibt einen sichtbaren Bonus über kleine Vorwärtsimpulse.
  const pos=player.position;
- for(const n of nodes){
-  if(!n.active){n.respawn-=dt;if(n.respawn<=0){n.active=true;n.g.visible=true}continue}
-  n.g.rotation.y+=dt*.7;n.g.position.y=.12+Math.sin(t*2+n.phase)*.08;
-  const dist=Math.hypot(pos.x-n.g.position.x,pos.z-n.g.position.z);
-  const reach=2.25+(tyState.tool-1)*.12;
-  if(dist<reach){
-   if(tyState.bag<tyState.capacity){
-    const amount=n.rare?3:1;tyState.bag=Math.min(tyState.capacity,tyState.bag+amount);
-    n.active=false;n.g.visible=false;n.respawn=8;
-   }else if(Math.floor(t*2)%3===0){toast('Tank voll – verkaufe deine Energie an der Basis!')}
-  }
- }
- // Roboter und Maschinen erzeugen passives Einkommen, ähnlich einer automatisierten Produktionskette.
- tyIncomeTimer+=dt;
- if(tyIncomeTimer>=1){const ticks=Math.floor(tyIncomeTimer);tyIncomeTimer-=ticks;tyState.cash+=ticks*(tyState.robots*2+tyState.machines*5);if(tyState.robots+tyState.machines>0)refreshTycoon()}
- if(performance.now()-tyAutoSave>5000){tyAutoSave=performance.now();saveTycoon()}
- refreshTycoon();
+ for(const n of tyNodes){if(!n.active){n.respawn-=dt;if(n.respawn<=0){n.active=true;n.g.visible=true}continue}n.g.rotation.y+=dt*.7;n.g.position.y=.1+Math.sin(t*2+n.phase)*.08;if(Math.hypot(pos.x-n.g.position.x,pos.z-n.g.position.z)<2.5&&tyState.bag<tyState.capacity){tyState.bag=Math.min(tyState.capacity,tyState.bag+(n.rare?3:1));n.active=false;n.g.visible=false;n.respawn=8}}
+ tyAutoTimer+=dt;if(tyAutoTimer>=1){const n=Math.floor(tyAutoTimer);tyAutoTimer-=n;tyState.cash+=n*(tyState.robots*2+tyState.machines*5)}
+ tySaveTimer+=dt;if(tySaveTimer>5){tySaveTimer=0;tySave()}
+ tyRefresh();
 }
-update=tycoonUpdate;
-document.querySelector('#play').addEventListener('click',()=>{toast('Sammle Kristalle und baue deine Fabrik aus!')});
-refreshTycoon();renderShop();
-
-</script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const SUPABASE_URL = 'https://vmqnnwfbkqupzakcpaic.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tF1hYXKzgOFDVir8MIvdbw_rS3UPNEG';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const accountStatus = document.querySelector('#accountStatus');
-function usernameEmail(username) {
-  const clean = username.trim().toLowerCase();
-  if (!/^[a-z0-9._-]{3,20}$/.test(clean)) {
-    throw new Error('Spielername: 3–20 Zeichen, nur Buchstaben, Zahlen, Punkt, _ oder -.');
-  }
-  // Supabase Auth uses an internal email-shaped login ID; no real mailbox is used.
-  return clean + '@login.henrys-shooter.test';
-}
-async function ensureProfile(user, username) {
-  if (!user) return;
-  const name = (username || user.user_metadata?.username || user.email?.split('@')[0] || 'Spieler').trim();
-  const { error } = await supabase.from('profiles').upsert({id:user.id, username:name}, {onConflict:'id'});
-  if (error) throw error;
-  await supabase.from('player_stats').upsert({player_id:user.id}, {onConflict:'player_id', ignoreDuplicates:true});
-}
-document.querySelector('#registerBtn').addEventListener('click', async () => {
-  const username = document.querySelector('#accountUsername').value.trim();
-  const password = document.querySelector('#accountPassword').value;
-  let email;
-  try { email = usernameEmail(username); } catch(e) { accountStatus.textContent=e.message; return; }
-  if (password.length < 6) { accountStatus.textContent='Bitte ein Passwort mit mindestens 6 Zeichen eingeben.'; return; }
-  accountStatus.textContent='Registrierung läuft …';
-  const {data,error} = await supabase.auth.signUp({email,password,options:{data:{username}}});
-  if(error){accountStatus.textContent=error.message;return;}
-  if(data.user && data.session){
-    try { await ensureProfile(data.user,username); accountStatus.textContent='Account erstellt und angemeldet: '+username; }
-    catch(e) { accountStatus.textContent='Account erstellt, aber Profilfehler: '+e.message; }
-  } else {
-    accountStatus.textContent='Registrierung angelegt. Bitte prüfe die Supabase-Einstellung „E-Mail bestätigen“: Sie muss ausgeschaltet sein.';
-  }
-});
-document.querySelector('#loginBtn').addEventListener('click', async () => {
-  const username = document.querySelector('#accountUsername').value.trim();
-  const password = document.querySelector('#accountPassword').value;
-  let email;
-  try { email = usernameEmail(username); } catch(e) { accountStatus.textContent=e.message; return; }
-  if(!password){accountStatus.textContent='Bitte Passwort eingeben.';return;}
-  accountStatus.textContent='Anmeldung läuft …';
-  const {data,error}=await supabase.auth.signInWithPassword({email,password});
-  if(error){accountStatus.textContent='Anmeldung fehlgeschlagen. Prüfe Spielername und Passwort.';return;}
-  try { await ensureProfile(data.user,username); accountStatus.textContent='Angemeldet: '+username; }
-  catch(e) { accountStatus.textContent='Angemeldet, aber Profilfehler: '+e.message; }
-});
-supabase.auth.getSession().then(async ({data})=>{
-  if(data.session){
-    try { await ensureProfile(data.session.user); accountStatus.textContent='Angemeldet: '+(data.session.user.user_metadata?.username||'Spieler'); }
-    catch(e) { accountStatus.textContent='Angemeldet; Profilfehler: '+e.message; }
-  }
-});
-
-const mount=document.querySelector('#game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7dc);scene.fog=new THREE.Fog(0x9bc7dc,150,520);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,750);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc9e7ff,0x273b32,2.35));const sun=new THREE.DirectionalLight(0xffe4bd,3.4);sun.position.set(-45,90,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-145;sun.shadow.camera.right=145;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.bias=-.00025;scene.add(sun);
-const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const grass=mat(0x405f43),sand=mat(0xc8b98c),rock=mat(0x59666c),bark=mat(0x493326),leaf=mat(0x244b35),leaf2=mat(0x386b42),concrete=mat(0x66757d),blue=mat(0x267ca2,.38,.35),white=mat(0xe4edf0,.38,.18),dark=mat(0x101d29,.42,.45),glow=new THREE.MeshBasicMaterial({color:0x62e8ff});
-const terrainCanvas=document.createElement('canvas');terrainCanvas.width=terrainCanvas.height=512;const terrainCtx=terrainCanvas.getContext('2d');terrainCtx.fillStyle='#547d50';terrainCtx.fillRect(0,0,512,512);for(let n=0;n<15000;n++){const v=65+Math.random()*65;terrainCtx.fillStyle='rgba('+Math.floor(v*.65)+','+Math.floor(v)+','+Math.floor(v*.58)+','+(Math.random()*.22)+')';terrainCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}const terrainTexture=new THREE.CanvasTexture(terrainCanvas);terrainTexture.wrapS=terrainTexture.wrapT=THREE.RepeatWrapping;terrainTexture.repeat.set(8,8);terrainTexture.colorSpace=THREE.SRGBColorSpace;const terrainMat=new THREE.MeshStandardMaterial({map:terrainTexture,color:0xffffff,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520,1,1),terrainMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
-const island=new THREE.Mesh(new THREE.CylinderGeometry(238,226,9,96),grass);island.position.y=-5;island.receiveShadow=true;scene.add(island);
-const beach=new THREE.Mesh(new THREE.TorusGeometry(226,1.8,10,160),sand);beach.rotation.x=Math.PI/2;beach.position.y=-.18;scene.add(beach);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x267b9c,roughness:.28,metalness:.15}));water.rotation.x=-Math.PI/2;water.position.y=-5.8;scene.add(water);
-const solidObstacles=[];
-function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);solidObstacles.push({x,z,r:Math.max(sx,sz)*.56});return o}
-function tree(x,z,s=1){solidObstacles.push({x,z,r:.62*s});const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.6*s,7),bark);trunk.position.set(x,1.0*s,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.45-i*.13)*s,1),i===1?leaf2:leaf);crown.position.set(x,(2.3+i*.72)*s,z);crown.castShadow=true;scene.add(crown)}}
-let seed=42;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<68;i++){const a=rand()*Math.PI*2,r=23+rand()*49,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>70)continue;tree(x,z,.65+rand()*.65)}
-for(let i=0;i<210;i++){const a=rand()*Math.PI*2,r=88+rand()*125,x=Math.cos(a)*r,z=Math.sin(a)*r;tree(x,z,.8+rand()*.9)}
-// Hills and rock formations
-for(let i=0;i<15;i++){const a=rand()*Math.PI*2,r=27+rand()*43,x=Math.cos(a)*r,z=Math.sin(a)*r;const h=2+rand()*7;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(h,1),rock);solidObstacles.push({x,z,r:h*.62});b.position.set(x,h*.38,z);b.scale.y=.7;b.rotation.y=rand()*3;b.castShadow=true;b.receiveShadow=true;scene.add(b)}
-// Environmental detail pass: distant rocky skyline and illuminated arena fixtures
-const ridgeMat=mat(0x45535b,1,0);for(let i=0;i<34;i++){const a=i/34*Math.PI*2,r=175+(i%5)*7,h=12+(i%7)*4;const ridge=new THREE.Mesh(new THREE.ConeGeometry(12+(i%4)*3,h,6),ridgeMat);ridge.position.set(Math.cos(a)*r,h*.45-2,Math.sin(a)*r);ridge.rotation.y=a;ridge.castShadow=true;scene.add(ridge)}
-for(let i=0;i<24;i++){const a=rand()*Math.PI*2,r=32+rand()*55,x=Math.cos(a)*r,z=Math.sin(a)*r;const lamp=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,4,8),dark);pole.position.y=2;lamp.add(pole);const head=new THREE.Mesh(new THREE.BoxGeometry(.65,.16,.35),white);head.position.set(0,4,.12);lamp.add(head);const glowLamp=new THREE.PointLight(0x76dfff,1.2,12);glowLamp.position.set(0,3.8,.4);lamp.add(glowLamp);lamp.position.set(x,0,z);scene.add(lamp)}
-// Fortnite x tactical-shooter style: asphalt lanes and marked combat outpost
-const roadMat=new THREE.MeshStandardMaterial({color:0x343f43,roughness:.96});
-function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadMat);r.rotation.x=-Math.PI/2;r.position.set(x,-.245,z);scene.add(r);for(let k=-Math.floor(w/8);k<=Math.floor(w/8);k++){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.18,2.2),new THREE.MeshBasicMaterial({color:0xd9d3b4}));mark.rotation.x=-Math.PI/2;mark.position.set(x+k*8,-.23,z);scene.add(mark)}}
-road(0,0,7,92);road(-19,4,42,5);
-for(let i=0;i<10;i++){const barrier=box(-8+i*1.8,.55,-12,1.2,1.1,.5,mat(0xc5b36c,.8));barrier.rotation.y=.12}
- // Small landing buildings and a central outpost
-const armorTrim=mat(0x253b49,.5,.5);function building(x,z,w,d,h,color=concrete){box(x,h/2,z,w,h,d,mat(color));box(x,h+.16,z,w+.25,.32,d+.25,dark);box(x,h*.57,z-d*.501-.03,w*.34,h*.38,.12,blue);box(x,h*.56,z+d*.501+.03,w*.34,h*.38,.12,blue);for(let side of [-1,1])box(x+side*(w/2+.06),h*.52,z,.12,h*.72,d*.82,armorTrim);box(x,h*.78,z-d/2-.08,w*.12,.12,.1,glow)}
-building(0,-18,13,10,5,0x657983);building(-25,7,9,8,4,0x8c9a9d);building(27,16,11,9,4,0x7d8d91);building(9,34,8,7,3.5,0x8e9996);
-for(let i=0;i<8;i++){const x=-48+i*13;box(x,.5,-47,5,1,1.2,white)}
-// Rocks, crates and paths
-for(let i=0;i<18;i++){let x=(rand()-.5)*95,z=(rand()-.5)*95;if(Math.hypot(x,z)<13)continue;box(x,.7,z,1.5+rand()*1.5,1.4,1.5+rand()*1.5,i%3?bark:concrete)}
-const path=new THREE.Mesh(new THREE.RingGeometry(9,11,64),sand);path.rotation.x=-Math.PI/2;path.position.y=-.24;scene.add(path);
-// Detailed futuristic arena operator character
-const player=new THREE.Group();scene.add(player);
-const fallbackAvatar=new THREE.Group();player.add(fallbackAvatar);
-const visualRoot=new THREE.Group();player.add(visualRoot);
-let avatarMixer=null, idleAction=null, walkAction=null, runAction=null, currentAvatarAction=null;
-const avatarLoader=new GLTFLoader();
-avatarLoader.load('https://threejs.org/examples/models/gltf/Soldier.glb', gltf=>{
-  const model=gltf.scene; model.scale.setScalar(1); model.position.set(0,0,0); model.rotation.y=Math.PI;
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true; if(o.material){o.material.roughness=Math.max(.48,o.material.roughness??.7)}}});
-  visualRoot.add(model); fallbackAvatar.visible=false;
-  avatarMixer=new THREE.AnimationMixer(model);
-  const clips=gltf.animations;
-  const findClip=(names)=>clips.find(a=>names.some(n=>a.name.toLowerCase().includes(n)));
-  const idleClip=findClip(['idle']); const walkClip=findClip(['walk']); const runClip=findClip(['run']);
-  if(idleClip){idleAction=avatarMixer.clipAction(idleClip);idleAction.play();currentAvatarAction=idleAction;}
-  if(walkClip)walkAction=avatarMixer.clipAction(walkClip);
-  if(runClip)runAction=avatarMixer.clipAction(runClip);
-  toast('3D-Spieler geladen');
-},undefined,error=>{console.warn('3D-Modell konnte nicht geladen werden; Ersatzfigur bleibt aktiv.',error)});
-const armor=mat(0x263b4d,.34,.62),armorLight=mat(0x526d7c,.32,.55),jointMat=mat(0x101923,.55,.35),visorMat=new THREE.MeshStandardMaterial({color:0x061b2b,metalness:.8,roughness:.14,emissive:0x087ca3,emissiveIntensity:.65});
-function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-for(const side of [-1,1]){
- part(fallbackAvatar,new THREE.BoxGeometry(.42,.28,.66),dark,side*.25,.17,.12);
- part(fallbackAvatar,new THREE.CylinderGeometry(.17,.21,.62,8),armor,side*.25,.59,.02);
- part(fallbackAvatar,new THREE.BoxGeometry(.42,.32,.2),armorLight,side*.25,.62,.19);
- part(fallbackAvatar,new THREE.SphereGeometry(.25,12,10),armor,side*.48,1.68,.02,1,.8,1);
- part(fallbackAvatar,new THREE.CylinderGeometry(.13,.16,.58,9),armor,side*.53,1.28,.2).rotation.x=-.42;
- part(fallbackAvatar,new THREE.SphereGeometry(.16,10,8),jointMat,side*.53,1.02,.34);
-}
-part(fallbackAvatar,new THREE.BoxGeometry(.82,.76,.42),armor,0,1.35,0);
-part(fallbackAvatar,new THREE.BoxGeometry(.68,.46,.12),armorLight,0,1.4,.25);
-part(fallbackAvatar,new THREE.BoxGeometry(.12,.48,.035),glow,.2,1.38,.32);
-part(fallbackAvatar,new THREE.BoxGeometry(.5,.2,.3),dark,0,1.82,-.03);
-part(fallbackAvatar,new THREE.SphereGeometry(.38,18,14),armorLight,0,2.08,.02,1,1.04,1.08);
-part(fallbackAvatar,new THREE.BoxGeometry(.52,.17,.12),visorMat,0,2.1,.34);
-part(fallbackAvatar,new THREE.BoxGeometry(.16,.09,.08),glow,0,2.1,.405);
-part(fallbackAvatar,new THREE.BoxGeometry(.58,.68,.3),dark,0,1.3,-.34);
-part(fallbackAvatar,new THREE.BoxGeometry(.48,.12,.12),armorLight,0,1.48,-.51);
-const toolGroup=new THREE.Group();toolGroup.position.set(.5,1.28,.46);fallbackAvatar.add(toolGroup);
-part(toolGroup,new THREE.BoxGeometry(.2,.22,.58),dark,0,0,.12);
-part(toolGroup,new THREE.CylinderGeometry(.07,.1,.56,10),white,0,.02,.48).rotation.x=Math.PI/2;
-part(toolGroup,new THREE.CylinderGeometry(.12,.12,.08,12),glow,0,.02,.77).rotation.x=Math.PI/2;
-player.position.set(0,0,5);
-const drones=[];const droneGeo=new THREE.IcosahedronGeometry(.55,1);
-for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=16+(i%3)*7;const g=new THREE.Group();const core=new THREE.Mesh(droneGeo,glow);g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,24),new THREE.MeshBasicMaterial({color:0xd9faff}));g.add(ring);const light=new THREE.PointLight(0x4fe7ff,1.5,7);g.add(light);g.position.set(Math.cos(a)*r,2.2+(i%4)*.5,Math.sin(a)*r);scene.add(g);drones.push({g,alive:true,phase:i})}
-const shots=[];const shotMat=new THREE.MeshBasicMaterial({color:0x7cecff});
-let score=0,health=100,yaw=0,pitch=.12,vy=0,onGround=true,started=false,moveX=0,moveY=0,sprinting=false,lastFire=0;
-const scoreEl=document.querySelector('#score'),healthEl=document.querySelector('#health'),toastEl=document.querySelector('#toast');
-function toast(t){toastEl.textContent=t;toastEl.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastEl.style.opacity=0,1100)}
-let onlineChannel=null,onlineId=null,onlineName='Gast',lastNetSend=0;
-const remotePlayers=new Map();
-const onlineBadge=document.createElement('div');onlineBadge.className='pill';onlineBadge.textContent='ONLINE: Verbinde …';document.querySelector('#stats').appendChild(onlineBadge);
-function makeRemotePlayer(id,name){
- const root=new THREE.Group();
- const suit=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.88,4,8),new THREE.MeshStandardMaterial({color:0x168ac8,roughness:.55,metalness:.25}));
- suit.position.y=1.05;root.add(suit);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),new THREE.MeshStandardMaterial({color:0xd6e5ec,roughness:.55,metalness:.15}));
- head.position.y=1.92;root.add(head);
- const visor=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.1),new THREE.MeshBasicMaterial({color:0x62e8ff}));
- visor.position.set(0,1.96,.27);root.add(visor);
- const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
- const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(4,15,28,.78)';ctx.fillRect(4,8,248,48);
- ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(String(name||'Spieler').slice(0,18),128,41);
- const texture=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
- sprite.position.y=2.65;sprite.scale.set(2.4,.6,1);root.add(sprite);
- scene.add(root);return {root,target:new THREE.Vector3(),yaw:0,lastSeen:performance.now()};
-}
-async function connectOnline(){
- if(onlineChannel)return;
- try{
-  const {data}=await supabase.auth.getSession();const user=data.session?.user;
-  onlineId=user?.id||('guest-'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2)));
-  onlineName=(user?.user_metadata?.username||document.querySelector('#accountUsername').value.trim()||'Gast').slice(0,18);
-  onlineChannel=supabase.channel('henrys-shooter-global-v1',{config:{broadcast:{self:false}}});
-  onlineChannel.on('broadcast',{event:'player'},({payload})=>{
-   if(!payload||payload.id===onlineId||typeof payload.id!=='string')return;
-   const vals=[payload.x,payload.y,payload.z,payload.yaw];
-   if(!vals.every(Number.isFinite))return;
-   let remote=remotePlayers.get(payload.id);
-   if(!remote){remote=makeRemotePlayer(payload.id,payload.name);remotePlayers.set(payload.id,remote)}
-   remote.target.set(THREE.MathUtils.clamp(payload.x,-225,225),THREE.MathUtils.clamp(payload.y,0,20),THREE.MathUtils.clamp(payload.z,-225,225));
-   remote.yaw=payload.yaw;remote.lastSeen=performance.now();
-  });
-  onlineChannel.subscribe(status=>{
-   if(status==='SUBSCRIBED'){onlineBadge.textContent='ONLINE: Verbunden';toast('Online-Multiplayer verbunden')}
-   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){onlineBadge.textContent='ONLINE: Fehler';toast('Online-Verbindung fehlgeschlagen')}
-  });
- }catch(e){onlineBadge.textContent='ONLINE: Offline';console.warn('Online-Verbindung:',e)}
-}
-function updateOnline(dt,t){
- if(onlineChannel&&performance.now()-lastNetSend>100){
-  lastNetSend=performance.now();
-  onlineChannel.send({type:'broadcast',event:'player',payload:{id:onlineId,name:onlineName,x:player.position.x,y:player.position.y,z:player.position.z,yaw:visualRoot.rotation.y,moving:moveX!==0||moveY!==0||!!keys.KeyW||!!keys.KeyA||!!keys.KeyS||!!keys.KeyD}});
- }
- for(const [id,r] of remotePlayers){
-  if(performance.now()-r.lastSeen>6500){scene.remove(r.root);r.root.traverse(o=>{if(o.isSprite){o.material.map?.dispose();o.material.dispose()}if(o.isMesh){o.geometry.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});remotePlayers.delete(id);continue}
-  r.root.position.lerp(r.target,Math.min(1,dt*12));
-  let d=((r.yaw-r.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;r.root.rotation.y+=d*Math.min(1,dt*10);
-  r.root.position.y+=Math.sin(t*5+r.target.x*.1)*.008;
- }
- onlineBadge.textContent='ONLINE: '+(remotePlayers.size+1);
-}
-
-function fire(){const now=performance.now();if(now-lastFire<220)return;lastFire=now;const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).normalize();const origin=player.position.clone().add(new THREE.Vector3(0,1.45,0));const mesh=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),shotMat);mesh.position.copy(origin).addScaledVector(dir,1.0);scene.add(mesh);shots.push({mesh,dir,life:0});}
-function jump(){if(onGround){vy=8.5;onGround=false}}
-const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let padId=null;
-function padMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=r.width*.34;if(l>max){dx=dx/l*max;dy=dy/l*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
-pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(padId);padMove(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padMove(e)});function padEnd(e){if(e.pointerId!==padId)return;padId=null;moveX=moveY=0;stick.style.transform='translate(0,0)'}pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
-let lookId=null,lastX=0,lastY=0;
-const lookPad=document.querySelector('#lookPad'),lookStick=document.querySelector('#lookStick');
-function rotateLook(dx,dy,sensitivity=1){yaw-=dx*.006*sensitivity;pitch=Math.max(-.55,Math.min(.7,pitch+dy*.0045*sensitivity))}
-function lookPadMove(e){const r=lookPad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=r.width*.34;if(l>max){dx=dx/l*max;dy=dy/l*max}lookStick.style.transform='translate('+dx+'px,'+dy+'px)';rotateLook(dx/max*7,dy/max*7)}
-let lookPadId=null;
-lookPad.addEventListener('pointerdown',e=>{e.preventDefault();lookPadId=e.pointerId;lookPad.setPointerCapture(lookPadId);lookPadMove(e)});
-lookPad.addEventListener('pointermove',e=>{if(e.pointerId===lookPadId)lookPadMove(e)});
-function lookPadEnd(e){if(e.pointerId!==lookPadId)return;lookPadId=null;lookStick.style.transform='translate(0,0)'}
-lookPad.addEventListener('pointerup',lookPadEnd);lookPad.addEventListener('pointercancel',lookPadEnd);
-renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button===0){if(started){if(renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();fire()}return}if(e.button===2){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(lookId);return}}});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&document.pointerLockElement===renderer.domElement){rotateLook(e.movementX,e.movementY,.55);return}if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;rotateLook(dx,dy)});
-function lookEnd(e){if(e.pointerId===lookId)lookId=null}
-renderer.domElement.addEventListener('pointerup',lookEnd);renderer.domElement.addEventListener('pointercancel',lookEnd);
-document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});document.querySelector('#run').addEventListener('pointerdown',()=>sprinting=true);document.querySelector('#run').addEventListener('pointerup',()=>sprinting=false);document.querySelector('#run').addEventListener('pointercancel',()=>sprinting=false);document.querySelector('#reset').addEventListener('click',()=>{player.position.set(0,0,5);yaw=0;pitch=.12;toast('Position zurückgesetzt')});
-const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').style.display='none';started=true;connectOnline();toast('Verbinde mit Online-Spielern …')});const controlsModal=document.querySelector('#controlsModal');function openControls(){controlsModal.style.display='grid'}function closeControls(){controlsModal.style.display='none'}document.querySelector('#showControls').addEventListener('click',openControls);document.querySelector('#hudControls').addEventListener('click',openControls);document.querySelector('#closeControls').addEventListener('click',closeControls);
-function update(dt,t){if(!started)return;let ix=-moveX+(keys.KeyA?1:0)-(keys.KeyD?1:0),iz=-moveY+(keys.KeyW?1:0)-(keys.KeyS?1:0);const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}const speed=sprinting||keys.ShiftLeft?10:6;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);const moveDirection=right.clone().multiplyScalar(ix).addScaledVector(forward,iz);const isMoving=moveDirection.lengthSq()>.012;const oldX=player.position.x,oldZ=player.position.z;player.position.addScaledVector(right,ix*speed*dt);player.position.addScaledVector(forward,iz*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-225,225);player.position.z=THREE.MathUtils.clamp(player.position.z,-225,225);for(const ob of solidObstacles){const dx=player.position.x-ob.x,dz=player.position.z-ob.z,min=ob.r+.62;if(dx*dx+dz*dz<min*min){const tryX=player.position.x;player.position.x=oldX;if((player.position.x-ob.x)**2+(player.position.z-ob.z)**2<min*min)player.position.z=oldZ;else player.position.x=tryX;}}player.rotation.y=0;
-if(isMoving){const targetFacing=Math.atan2(moveDirection.x,moveDirection.z);let delta=((targetFacing-visualRoot.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;visualRoot.rotation.y+=delta*Math.min(1,dt*11)}else{let delta=((yaw-visualRoot.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;visualRoot.rotation.y+=delta*Math.min(1,dt*5)}
-if(avatarMixer){avatarMixer.update(dt);const wanted=isMoving?(sprinting||keys.ShiftLeft?runAction:walkAction):idleAction;if(wanted&&wanted!==currentAvatarAction){wanted.reset().fadeIn(.2);if(currentAvatarAction)currentAvatarAction.fadeOut(.2);wanted.play();currentAvatarAction=wanted}}
-vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
-const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,player.position.y+4.4+pitch*2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
-drones.forEach(d=>{if(d.alive){d.g.position.y=2.2+Math.sin(t*1.6+d.phase)*.45;d.g.rotation.y+=dt*.8;d.g.rotation.z=Math.sin(t+d.phase)*.15}});
-for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.mesh.position.addScaledVector(s.dir,34*dt);s.life+=dt;let hit=false;for(const d of drones){if(d.alive&&s.mesh.position.distanceTo(d.g.position)<.8){d.alive=false;scene.remove(d.g);score+=100;scoreEl.textContent=score;toast('+100 PUNKTE');hit=true;break}}if(hit||s.life>2.3){scene.remove(s.mesh);shots.splice(i,1)}}
-updateOnline(dt,t);
-}
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;update(dt,t);renderer.render(scene,camera)}loop();
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))}addEventListener('resize',resize);
-
-/* HENRYS SHOOTER – arena mode expansion */
-const battlePanel=document.createElement('div');
-battlePanel.id='battlePanel';
-battlePanel.innerHTML='<div class="pill">ZONE <b id="zoneText">100%</b></div><div class="pill">BOTS <b id="botCount">6</b></div><div class="pill">BAU <b id="buildCount">3</b></div>';
-document.querySelector('#hud').appendChild(battlePanel);
-const buildBtn=document.createElement('button');
-buildBtn.id='buildBtn';buildBtn.textContent='DECKUNG BAUEN';
-document.querySelector('#hud').appendChild(buildBtn);
-
-const stormMat=new THREE.MeshBasicMaterial({color:0x8b35ff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false});
-const stormRing=new THREE.Mesh(new THREE.TorusGeometry(220,1.25,12,192),new THREE.MeshBasicMaterial({color:0xc56bff,transparent:true,opacity:.95}));
-stormRing.rotation.x=Math.PI/2;stormRing.position.y=.25;scene.add(stormRing);
-const stormDisk=new THREE.Mesh(new THREE.CircleGeometry(220,128),stormMat);
-stormDisk.rotation.x=-Math.PI/2;stormDisk.position.y=-.24;scene.add(stormDisk);
-const stormWall=new THREE.Mesh(new THREE.CylinderGeometry(220,220,72,128,1,true),new THREE.MeshBasicMaterial({color:0x8b35ff,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));
-stormWall.position.y=35;scene.add(stormWall);
-const bots=[];
-function spawnBot(i){
- const g=new THREE.Group();
- const suit=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.88,4,8),i%2?mat(0x263e55,.65,.25):mat(0x6b4935,.7,.15));
- suit.position.y=1.05;g.add(suit);
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),mat(0xc5d4db,.45,.35));helmet.position.y=1.92;g.add(helmet);
- const visorMesh=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.1),mat(0x28c9ff,.25,.5));visorMesh.position.set(0,1.96,.27);g.add(visorMesh);
- const packMesh=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.22),dark);packMesh.position.set(0,1.08,-.38);g.add(packMesh);
- const a=i/6*Math.PI*2;g.position.set(Math.cos(a)*(25+i*2),0,Math.sin(a)*(25+i*2));scene.add(g);
- bots.push({g,hp:2,phase:i,alive:true});
-}
-for(let i=0;i<6;i++)spawnBot(i);
-let zoneStart=performance.now(),buildCharges=3,lastBuild=0,stormDamage=0;
-const pickups=[];
-for(let i=0;i<7;i++){
- const p=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:i%2?0x39e6ff:0x8bff9a,emissive:i%2?0x087ca0:0x16802c,emissiveIntensity:1.2,metalness:.45,roughness:.25}));
- const a=i*2.399,r=12+(i%4)*8;p.position.set(Math.cos(a)*r,.9,Math.sin(a)*r);scene.add(p);pickups.push(p);
-}
-function buildCover(){
- const now=performance.now();
- if(buildCharges<=0){toast('Keine Bau-Ladungen mehr');return}
- if(now-lastBuild<700){return}
- lastBuild=now;buildCharges--;document.querySelector('#buildCount').textContent=buildCharges;
- const wall=new THREE.Mesh(new THREE.BoxGeometry(4.5,2.7,.32),new THREE.MeshStandardMaterial({color:0x4aa8c9,metalness:.35,roughness:.4,transparent:true,opacity:.88}));
- wall.position.copy(player.position);
- wall.position.x+=Math.sin(yaw)*3;wall.position.z+=Math.cos(yaw)*3;wall.position.y=1.35;
- wall.rotation.y=yaw;wall.castShadow=true;scene.add(wall);
- setTimeout(()=>{scene.remove(wall);wall.geometry.dispose();wall.material.dispose()},18000);
- toast('Deckung gebaut');
-}
-buildBtn.addEventListener('pointerdown',e=>{e.preventDefault();buildCover()});
-const originalUpdate=update;
-update=function(dt,t){
- originalUpdate(dt,t);
- if(!started)return;
- return; // Alte Battle-Royale-Zone und Bot-Kämpfe sind im Tycoon deaktiviert.
- const elapsed=(performance.now()-zoneStart)/1000;
- const radius=Math.max(58,220-Math.max(0,elapsed-18)*.42);
- stormRing.scale.setScalar(radius/220);stormDisk.scale.setScalar(radius/220);stormWall.scale.set(radius/220,1,radius/220);
- document.querySelector('#zoneText').textContent=Math.round(radius/220*100)+'%';
- if(Math.hypot(player.position.x,player.position.z)>radius){
-   stormDamage+=dt;
-   if(stormDamage>.65){health=Math.max(0,health-2);healthEl.textContent=health;stormDamage=0}
-   if(health<=0){toast('Zone erwischt – Neustart drücken');started=false}
- }else{stormDamage=0}
- for(let i=0;i<bots.length;i++){
-   const b=bots[i];if(!b.alive)continue;
-   const dx=player.position.x-b.g.position.x,dz=player.position.z-b.g.position.z;
-   const dist=Math.hypot(dx,dz);
-   b.g.position.x+=Math.sin(t*.7+b.phase)*dt*1.1;
-   b.g.position.z+=Math.cos(t*.8+b.phase)*dt*1.1;
-   b.g.rotation.y=Math.atan2(dx,dz);
-   for(let j=shots.length-1;j>=0;j--){
-     const s=shots[j];
-     if(s.mesh.position.distanceTo(b.g.position.clone().add(new THREE.Vector3(0,1,0)))<1.05){
-       b.hp--;scene.remove(s.mesh);shots.splice(j,1);
-       if(b.hp<=0){b.alive=false;scene.remove(b.g);score+=250;scoreEl.textContent=score;toast('+250 BOT AUSGESCHALTET')}
-       break;
-     }
-   }
- }
- document.querySelector('#botCount').textContent=bots.filter(b=>b.alive).length;
- for(let i=0;i<pickups.length;i++){
-   const p=pickups[i];if(!p)continue;
-   p.rotation.y+=dt*1.5;p.position.y=.9+Math.sin(t*2+i)*.16;
-   if(p.visible&&p.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.8){
-     p.visible=false;
-     if(health<100){health=Math.min(100,health+20);healthEl.textContent=health;toast('+20 ENERGIE')}
-     else{buildCharges=Math.min(5,buildCharges+1);document.querySelector('#buildCount').textContent=buildCharges;toast('Bau-Ladung gefunden')}
-   }
- }
-};
+const tyOriginalSpeed=6;
+const tySpeedPatch="const speed=sprinting||keys.ShiftLeft?10:6;";
+if(!document.body.dataset.tycoonSpeedPatched){document.body.dataset.tycoonSpeedPatched='1';}
 
 </script>
 </body></html>
