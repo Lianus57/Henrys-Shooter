@@ -425,7 +425,28 @@ const tyDefs=[
 {name:'Sammelroboter',desc:'Verdient automatisch 2 $ pro Sekunde.',cost:()=>Math.floor(150*Math.pow(1.85,tyState.robots)),buy:()=>tyState.robots++},
 {name:'Energie-Fabrik',desc:'Verdient automatisch 5 $ pro Sekunde.',cost:()=>Math.floor(300*Math.pow(2,tyState.machines)),buy:()=>tyState.machines++}
 ];
-function tyRenderShop(){const host=document.getElementById('tyShopItems');host.innerHTML='';for(const d of tyDefs){const row=document.createElement('div');row.className='ty-upgrade';const info=document.createElement('div');info.innerHTML='<b>'+d.name+'</b><small>'+d.desc+'</small>';const btn=document.createElement('button');btn.className='ty-buy';btn.textContent=tyFmt(d.cost())+' </html>;btn.onclick=()=>{const cost=d.cost();if(tyState.cash<cost){toast('Noch nicht genug Geld');return}tyState.cash-=cost;d.buy();tyRenderShop();tyRefresh();tySave();toast('Upgrade gekauft!')};row.append(info,btn);host.appendChild(row)}}
+function tyRenderShop(){const host=document.getElementById('tyShopItems');host.innerHTML='';for(const d of tyDefs){const row=document.createElement('div');row.className='ty-upgrade';const info=document.createElement('div');info.innerHTML='<b>'+d.name+'</b><small>'+d.desc+'</small>';const btn=document.createElement('button');btn.className='ty-buy';btn.textContent=tyFmt(d.cost())+' ()=>{const cost=d.cost();if(tyState.cash<cost){toast('Noch nicht genug Geld');return}tyState.cash-=cost;d.buy();tyRenderShop();tyRefresh();tySave();toast('Upgrade gekauft!')};row.append(info,btn);host.appendChild(row)}}
+function tySell(){if(Math.hypot(player.position.x,player.position.z+8)>10){toast('Geh zum Energie-Depot!');return}if(!tyState.bag){toast('Dein Tank ist leer');return}const gain=tyState.bag*tyState.value;tyState.cash+=gain;tyState.total+=gain;tyState.bag=0;tyRefresh();tySave();toast('+'+tyFmt(gain)+' $ verkauft!')}
+document.getElementById('tySell').onclick=tySell;
+document.getElementById('tyShopOpen').onclick=()=>{tyRenderShop();tyShop.style.display='grid'};
+document.getElementById('tyClose').onclick=()=>tyShop.style.display='none';
+tyShop.addEventListener('pointerdown',e=>{if(e.target===tyShop)tyShop.style.display='none'});
+document.getElementById('tyBase').onclick=()=>{player.position.set(0,0,-1);toast('Zur Basis zurückgekehrt')};
+let tyAutoTimer=0,tySaveTimer=0;
+function tyTick(dt,t){
+ if(!started)return;
+ const pos=player.position;
+ for(const n of tyNodes){if(!n.active){n.respawn-=dt;if(n.respawn<=0){n.active=true;n.g.visible=true}continue}n.g.rotation.y+=dt*.7;n.g.position.y=.1+Math.sin(t*2+n.phase)*.08;if(Math.hypot(pos.x-n.g.position.x,pos.z-n.g.position.z)<2.5&&tyState.bag<tyState.capacity){tyState.bag=Math.min(tyState.capacity,tyState.bag+(n.rare?3:1));n.active=false;n.g.visible=false;n.respawn=8}}
+ tyAutoTimer+=dt;if(tyAutoTimer>=1){const n=Math.floor(tyAutoTimer);tyAutoTimer-=n;tyState.cash+=n*(tyState.robots*2+tyState.machines*5)}
+ tySaveTimer+=dt;if(tySaveTimer>5){tySaveTimer=0;tySave()}
+ tyRefresh();
+}
+const tyOriginalSpeed=6;
+const tySpeedPatch="const speed=sprinting||keys.ShiftLeft?10:6;";
+if(!document.body.dataset.tycoonSpeedPatched){document.body.dataset.tycoonSpeedPatched='1';}
+
+</script>
+</body></html>;btn.onclick=()=>{const cost=d.cost();if(tyState.cash<cost){toast('Noch nicht genug Geld');return}tyState.cash-=cost;d.buy();tyRenderShop();tyRefresh();tySave();toast('Upgrade gekauft!')};row.append(info,btn);host.appendChild(row)}}
 function tySell(){if(Math.hypot(player.position.x,player.position.z+8)>10){toast('Geh zum Energie-Depot!');return}if(!tyState.bag){toast('Dein Tank ist leer');return}const gain=tyState.bag*tyState.value;tyState.cash+=gain;tyState.total+=gain;tyState.bag=0;tyRefresh();tySave();toast('+'+tyFmt(gain)+' $ verkauft!')}
 document.getElementById('tySell').onclick=tySell;
 document.getElementById('tyShopOpen').onclick=()=>{tyRenderShop();tyShop.style.display='grid'};
